@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MITRA — Complete Setup Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap');
+
+:root {
+  --bg: #0d0f14;
+  --surface: #141720;
+  --surface2: #1c2030;
+  --border: #252b3b;
+  --gold: #f5c542;
+  --gold2: #e6a817;
+  --blue: #4f8ef7;
+  --green: #3ecf6e;
+  --red: #ff5f5f;
+  --purple: #a78bfa;
+  --text: #e8ecf5;
+  --muted: #6b7698;
+  --dim: #3a4260;
+  --radius: 10px;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Sora', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.6; }
+
+/* ─── Layout ────────────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 280px; background: var(--surface); border-right: 1px solid var(--border);
+  position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; z-index: 50;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 4px; }
+
+.sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.sidebar-header .logo { font-size: 22px; font-weight: 800; color: var(--gold); letter-spacing: 2px; }
+.sidebar-header .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.progress-wrap { padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.progress-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-bar { background: var(--border); border-radius: 10px; height: 6px; overflow: hidden; }
+.progress-fill { background: linear-gradient(90deg, var(--gold), var(--green)); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+
+.nav-group { padding: 10px 0; }
+.nav-label { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 20px 4px; font-weight: 600; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 20px;
+  cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 500;
+  transition: all 0.15s; border-left: 2px solid transparent; text-decoration: none;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { color: var(--gold); border-left-color: var(--gold); background: rgba(245,197,66,0.06); }
+.nav-item.done { color: var(--green); }
+.nav-item .check { width: 16px; height: 16px; border: 1.5px solid var(--dim); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 9px; transition: all 0.2s; }
+.nav-item.done .check { background: var(--green); border-color: var(--green); color: #000; }
+.nav-step { font-size: 10px; color: var(--dim); font-family: var(--mono); }
+
+/* ─── Main Content ──────────────────────────────── */
+.main { margin-left: 280px; padding: 0 0 80px; flex: 1; }
+
+.hero {
+  background: linear-gradient(135deg, #0d0f14 0%, #141a2e 50%, #0d1520 100%);
+  border-bottom: 1px solid var(--border); padding: 60px 60px 50px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(245,197,66,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(245,197,66,0.1); border: 1px solid rgba(245,197,66,0.25); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 20px; }
+.hero h1 { font-size: 42px; font-weight: 800; line-height: 1.1; margin-bottom: 14px; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: var(--muted); font-size: 16px; max-width: 600px; line-height: 1.7; margin-bottom: 24px; }
+.tech-stack { display: flex; gap: 10px; flex-wrap: wrap; }
+.tech-tag { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 12px; font-family: var(--mono); color: var(--text); }
+
+/* ─── Sections ──────────────────────────────────── */
+.section { padding: 48px 60px; border-bottom: 1px solid var(--border); }
+.section:last-child { border-bottom: none; }
+
+.section-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 32px; }
+.step-badge {
+  width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; flex-shrink: 0; font-family: var(--mono);
+  background: var(--surface2); border: 2px solid var(--border); color: var(--muted);
+  transition: all 0.3s;
+}
+.section.done-section .step-badge { background: rgba(62,207,110,0.1); border-color: var(--green); color: var(--green); }
+.section-title-wrap { flex: 1; }
+.section-num { font-size: 11px; color: var(--muted); font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+.section-title { font-size: 26px; font-weight: 700; margin-top: 2px; color: var(--text); }
+.section-desc { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+.section-done-btn {
+  background: transparent; border: 1.5px solid var(--dim); color: var(--muted);
+  border-radius: 8px; padding: 8px 18px; font-size: 13px; cursor: pointer;
+  font-family: var(--sans); font-weight: 600; transition: all 0.2s; white-space: nowrap;
+}
+.section-done-btn:hover { border-color: var(--green); color: var(--green); }
+.section.done-section .section-done-btn { background: rgba(62,207,110,0.1); border-color: var(--green); color: var(--green); }
+
+/* ─── Steps within section ──────────────────────── */
+.step { margin-bottom: 28px; }
+.step-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.step-title .dot { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+.step-body { color: var(--muted); font-size: 14px; line-height: 1.75; margin-bottom: 12px; }
+.step-body strong { color: var(--text); }
+.step-body a { color: var(--blue); }
+
+/* ─── Code blocks ───────────────────────────────── */
+.code-block {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  margin: 12px 0; overflow: hidden;
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; background: var(--surface2); border-bottom: 1px solid var(--border);
+}
+.code-lang { font-size: 11px; color: var(--muted); font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+.copy-btn {
+  background: transparent; border: 1px solid var(--dim); color: var(--muted);
+  border-radius: 6px; padding: 4px 12px; font-size: 11px; cursor: pointer;
+  font-family: var(--mono); transition: all 0.15s;
+}
+.copy-btn:hover { border-color: var(--gold); color: var(--gold); }
+.copy-btn.copied { border-color: var(--green); color: var(--green); }
+pre {
+  padding: 18px 20px; overflow-x: auto; font-family: var(--mono); font-size: 13px;
+  line-height: 1.7; color: var(--text);
+}
+pre::-webkit-scrollbar { height: 4px; }
+pre::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 4px; }
+
+/* ─── File blocks ───────────────────────────────── */
+.file-block { margin: 16px 0; }
+.file-header {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface2); border: 1px solid var(--border); border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0; padding: 10px 16px;
+}
+.file-name { font-family: var(--mono); font-size: 13px; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+.file-name::before { content: '📄'; font-size: 14px; }
+.file-actions { display: flex; gap: 8px; }
+.file-content { display: none; }
+.file-content.open { display: block; }
+.toggle-btn {
+  background: transparent; border: 1px solid var(--dim); color: var(--muted);
+  border-radius: 6px; padding: 4px 12px; font-size: 11px; cursor: pointer;
+  font-family: var(--mono); transition: all 0.15s;
+}
+.toggle-btn:hover { border-color: var(--blue); color: var(--blue); }
+.file-content pre { border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); border-top: none; }
+
+/* ─── Alerts ────────────────────────────────────── */
+.alert { border-radius: var(--radius); padding: 14px 18px; margin: 12px 0; font-size: 13.5px; border-left: 3px solid; }
+.alert-warn { background: rgba(245,197,66,0.07); border-color: var(--gold); color: #d4a800; }
+.alert-info { background: rgba(79,142,247,0.07); border-color: var(--blue); color: #7fb3ff; }
+.alert-ok { background: rgba(62,207,110,0.07); border-color: var(--green); color: var(--green); }
+.alert-err { background: rgba(255,95,95,0.07); border-color: var(--red); color: #ff8f8f; }
+.alert strong { display: block; margin-bottom: 4px; }
+
+/* ─── Inline chips ──────────────────────────────── */
+.chip-os { display: inline-flex; align-items: center; gap: 6px; }
+.os-tab { background: var(--surface2); border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px 0 0 6px; font-size: 12px; cursor: pointer; font-family: var(--mono); color: var(--muted); transition: all 0.15s; }
+.os-tab:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+.os-tab.active { background: rgba(245,197,66,0.1); border-color: var(--gold); color: var(--gold); }
+
+.os-block { display: none; }
+.os-block.active { display: block; }
+
+/* ─── Tables ────────────────────────────────────── */
+.info-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+.info-table th { background: var(--surface2); color: var(--muted); text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+.info-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.info-table tr:last-child td { border-bottom: none; }
+.info-table tr:hover td { background: var(--surface2); }
+.info-table code { background: var(--surface2); padding: 2px 7px; border-radius: 4px; font-family: var(--mono); font-size: 12px; color: var(--gold); }
+
+/* ─── Checklist ─────────────────────────────────── */
+.checklist { list-style: none; }
+.checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.checklist li:last-child { border-bottom: none; }
+.cl-check { width: 18px; height: 18px; border: 1.5px solid var(--dim); border-radius: 4px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.2s; }
+.cl-check.checked { background: var(--green); border-color: var(--green); color: #000; font-size: 11px; }
+.cl-text { flex: 1; color: var(--muted); }
+.cl-text.checked-text { text-decoration: line-through; opacity: 0.5; }
+
+/* ─── Error table ───────────────────────────────── */
+.error-grid { display: grid; gap: 10px; margin: 12px 0; }
+.error-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.error-title { font-size: 13px; font-family: var(--mono); color: var(--red); margin-bottom: 6px; }
+.error-cause { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.error-fix { font-size: 12px; color: var(--green); }
+
+/* ─── Misc ──────────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 24px 0; }
+.inline-code { font-family: var(--mono); background: var(--surface2); padding: 2px 7px; border-radius: 4px; font-size: 12px; color: var(--gold); }
+.tag { display: inline-block; background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.2); color: var(--purple); border-radius: 4px; padding: 1px 8px; font-size: 11px; font-family: var(--mono); }
+.green-text { color: var(--green); }
+.gold-text { color: var(--gold); }
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .section { padding: 32px 24px; }
+  .hero { padding: 40px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">M.I.T.R.A.</div>
+    <div class="sub">BMSIT Smart Campus · Setup Guide</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Overall Progress</span><span id="pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+  </div>
+  <nav class="nav-group">
+    <div class="nav-label">Getting Started</div>
+    <a href="#s0" class="nav-item" data-sec="0"><div class="check" id="nc0">✓</div><div><div>Overview</div><div class="nav-step">S-00</div></div></a>
+    <a href="#s1" class="nav-item" data-sec="1"><div class="check" id="nc1"></div><div><div>Install Software</div><div class="nav-step">S-01</div></div></a>
+    <a href="#s2" class="nav-item" data-sec="2"><div class="check" id="nc2"></div><div><div>Create Project Folders</div><div class="nav-step">S-02</div></div></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label">Database</div>
+    <a href="#s3" class="nav-item" data-sec="3"><div class="check" id="nc3"></div><div><div>PostgreSQL Setup</div><div class="nav-step">S-03</div></div></a>
+    <a href="#s4" class="nav-item" data-sec="4"><div class="check" id="nc4"></div><div><div>Create Tables + Seed Data</div><div class="nav-step">S-04</div></div></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label">Backend (Python)</div>
+    <a href="#s5" class="nav-item" data-sec="5"><div class="check" id="nc5"></div><div><div>Virtual Env + Packages</div><div class="nav-step">S-05</div></div></a>
+    <a href="#s6" class="nav-item" data-sec="6"><div class="check" id="nc6"></div><div><div>Create .env File</div><div class="nav-step">S-06</div></div></a>
+    <a href="#s7" class="nav-item" data-sec="7"><div class="check" id="nc7"></div><div><div>database.py</div><div class="nav-step">S-07</div></div></a>
+    <a href="#s8" class="nav-item" data-sec="8"><div class="check" id="nc8"></div><div><div>models.py</div><div class="nav-step">S-08</div></div></a>
+    <a href="#s9" class="nav-item" data-sec="9"><div class="check" id="nc9"></div><div><div>schemas.py</div><div class="nav-step">S-09</div></div></a>
+    <a href="#s10" class="nav-item" data-sec="10"><div class="check" id="nc10"></div><div><div>Auth Router</div><div class="nav-step">S-10</div></div></a>
+    <a href="#s11" class="nav-item" data-sec="11"><div class="check" id="nc11"></div><div><div>Feature Routers</div><div class="nav-step">S-11</div></div></a>
+    <a href="#s12" class="nav-item" data-sec="12"><div class="check" id="nc12"></div><div><div>Chatbot Webhook</div><div class="nav-step">S-12</div></div></a>
+    <a href="#s13" class="nav-item" data-sec="13"><div class="check" id="nc13"></div><div><div>main.py + Run Server</div><div class="nav-step">S-13</div></div></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label">Frontend</div>
+    <a href="#s14" class="nav-item" data-sec="14"><div class="check" id="nc14"></div><div><div>React Web App</div><div class="nav-step">S-14</div></div></a>
+    <a href="#s15" class="nav-item" data-sec="15"><div class="check" id="nc15"></div><div><div>Full System Test</div><div class="nav-step">S-15</div></div></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label">Advanced</div>
+    <a href="#s16" class="nav-item" data-sec="16"><div class="check" id="nc16"></div><div><div>Dialogflow (AI)</div><div class="nav-step">S-16</div></div></a>
+    <a href="#s17" class="nav-item" data-sec="17"><div class="check" id="nc17"></div><div><div>Deploy Free</div><div class="nav-step">S-17</div></div></a>
+    <a href="#s18" class="nav-item" data-sec="18"><div class="check" id="nc18"></div><div><div>Errors &amp; Fixes</div><div class="nav-step">S-18</div></div></a>
+  </nav>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">📘 BMSIT · CSE 2026</div>
+  <h1>M.I.T.R.A.<br/><span>Complete Setup Guide</span></h1>
+  <p>Every command. Every file. Every line of code. Build the Smart Campus Chatbot from zero — Python FastAPI backend, PostgreSQL database, and React web frontend.</p>
+  <div class="tech-stack">
+    <div class="tech-tag">🐍 Python 3.11</div>
+    <div class="tech-tag">⚡ FastAPI</div>
+    <div class="tech-tag">🐘 PostgreSQL</div>
+    <div class="tech-tag">⚛️ React</div>
+    <div class="tech-tag">🔐 JWT Auth</div>
+    <div class="tech-tag">🤖 Dialogflow</div>
+  </div>
+</div>
+
+<!-- ── S0: OVERVIEW ─────────────────────────────────── -->
+<section class="section" id="s0">
+  <div class="section-header">
+    <div class="step-badge">00</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 00 · Overview</div>
+      <div class="section-title">What You're Building & How It All Connects</div>
+      <div class="section-desc">Understand the big picture before writing a single line of code.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(0)">✓ Got it</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Architecture</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">architecture</span></div>
+<pre>
+┌──────────────────────────────────────────────────────────────┐
+│                      MITRA System Flow                        │
+│                                                              │
+│   [Student]                                                  │
+│      │                                                       │
+│      ▼                                                       │
+│   [React Web App]  ──── HTTP/REST ────►  [FastAPI Backend]   │
+│   index.html                               main.py           │
+│   (runs in browser)                        Port 8000         │
+│                                               │              │
+│                                               ▼              │
+│                                       [PostgreSQL DB]        │
+│                                        mitradb               │
+│                                        Port 5432             │
+│                                                              │
+│   [Dialogflow]  ──── Webhook POST ────►  /chatbot/webhook    │
+│   (Google AI)         (when student       (FastAPI route)    │
+│                        types a query)                        │
+└──────────────────────────────────────────────────────────────┘
+</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Final Folder Structure</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">folder structure</span></div>
+<pre>
+MITRA/
+├── backend/
+│   ├── main.py              ← FastAPI entry point (run this!)
+│   ├── database.py          ← PostgreSQL connection
+│   ├── models.py            ← Database tables (ORM)
+│   ├── schemas.py           ← Data validation
+│   ├── requirements.txt     ← Python packages list
+│   ├── .env                 ← Secret config (NEVER share)
+│   ├── sql/
+│   │   ├── schema.sql       ← Creates all DB tables
+│   │   └── seed.sql         ← Sample test data
+│   └── routers/
+│       ├── __init__.py      ← Empty file (required)
+│       ├── auth.py          ← Register / Login
+│       ├── exams.py         ← Exam schedules
+│       ├── timetable.py     ← Class timetable
+│       ├── transport.py     ← Bus routes
+│       ├── faculty.py       ← Faculty contacts
+│       ├── events.py        ← College events
+│       ├── chatbot.py       ← Dialogflow webhook
+│       └── notifications.py ← Push notifications
+└── frontend/
+    └── index.html           ← Complete React app (open in browser)
+</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Build Order (Follow This Exactly)</div>
+    <table class="info-table">
+      <tr><th>#</th><th>What</th><th>Why first?</th></tr>
+      <tr><td>1</td><td>Install software</td><td>Nothing works without tools</td></tr>
+      <tr><td>2</td><td>Create folders</td><td>Organized before writing code</td></tr>
+      <tr><td>3</td><td>PostgreSQL setup</td><td>Database must exist before backend connects</td></tr>
+      <tr><td>4</td><td>Run schema + seed SQL</td><td>Create tables and test data</td></tr>
+      <tr><td>5</td><td>Backend Python files</td><td>Create all files one by one</td></tr>
+      <tr><td>6</td><td>Run server</td><td>Test every API endpoint</td></tr>
+      <tr><td>7</td><td>Frontend</td><td>Connect UI to working API</td></tr>
+      <tr><td>8</td><td>Dialogflow (optional)</td><td>Add AI natural language</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── S1: INSTALL SOFTWARE ────────────────────────── -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <div class="step-badge">01</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 01 · Prerequisites</div>
+      <div class="section-title">Install All Required Software</div>
+      <div class="section-desc">Install these tools before writing any code. Do each one, then verify it works.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(1)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>1.1 — Python 3.11 or higher</div>
+    <div class="step-body">Download from <a href="https://python.org/downloads" target="_blank">python.org/downloads</a>. During install on Windows — ✅ <strong>check "Add Python to PATH"</strong> before clicking Install.</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · verify</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>python --version
+# Expected: Python 3.11.x or higher
+
+# If not found on Windows, try:
+python3 --version</pre>
+    </div>
+    <div class="alert alert-warn"><strong>⚠️ Windows PATH issue</strong>If you see "command not found" even after installing, close the terminal, reopen it, and try again. If still failing, search "Environment Variables" → Edit System Variables → Add Python path manually.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>1.2 — PostgreSQL 15+</div>
+    <div class="step-body">Download from <a href="https://postgresql.org/download" target="_blank">postgresql.org/download</a> and install with these settings:</div>
+    <table class="info-table">
+      <tr><th>Setting</th><th>Value to use</th></tr>
+      <tr><td>Port</td><td><code>5432</code> (default, don't change)</td></tr>
+      <tr><td>Username</td><td><code>postgres</code> (default)</td></tr>
+      <tr><td>Password</td><td><code>mitra@2024</code> (remember this!)</td></tr>
+      <tr><td>Locale</td><td>Leave as default</td></tr>
+    </table>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · verify</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>psql --version
+# Expected: psql (PostgreSQL) 15.x</pre>
+    </div>
+    <div class="alert alert-warn"><strong>⚠️ Windows PATH issue</strong>If psql not found: Control Panel → System → Advanced → Environment Variables → Path → Add: <code>C:\Program Files\PostgreSQL\15\bin</code></div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>1.3 — VS Code (Code Editor)</div>
+    <div class="step-body">Download from <a href="https://code.visualstudio.com" target="_blank">code.visualstudio.com</a>. After installing, open VS Code and install these extensions (Ctrl+Shift+X):</div>
+    <ul class="checklist">
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text"><strong>Python</strong> by Microsoft — Python language support</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text"><strong>Live Server</strong> by Ritwick Dey — Open HTML files with auto-refresh</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text"><strong>SQLTools + PostgreSQL driver</strong> — View your database inside VS Code</div></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>1.4 — Git</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · verify</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>git --version
+# Expected: git version 2.x.x</pre>
+    </div>
+    <div class="step-body">If not installed: <a href="https://git-scm.com/downloads" target="_blank">git-scm.com/downloads</a></div>
+  </div>
+</section>
+
+<!-- ── S2: CREATE FOLDERS ──────────────────────────── -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <div class="step-badge">02</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 02 · Project Structure</div>
+      <div class="section-title">Create All Project Folders</div>
+      <div class="section-desc">Run these commands once to create every folder you'll need.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(2)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Pick a location and create folders</div>
+    <div class="step-body">Choose where to put the project — for example your Desktop or Documents. Then run:</div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · Mac / Linux</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>cd ~/Desktop
+
+mkdir -p MITRA/backend/sql
+mkdir -p MITRA/backend/routers
+mkdir -p MITRA/frontend
+
+cd MITRA
+echo "Project folders created!"
+ls -R</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">cmd · Windows</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>cd %USERPROFILE%\Desktop
+
+mkdir MITRA\backend\sql
+mkdir MITRA\backend\routers
+mkdir MITRA\frontend
+
+cd MITRA
+echo Project folders created!
+dir /s /b</pre>
+    </div>
+    <div class="alert alert-ok"><strong>✅ Expected output</strong>You should see the folders: backend/, backend/sql/, backend/routers/, frontend/ listed.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Open in VS Code</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>code .</pre>
+    </div>
+    <div class="step-body">VS Code will open with your MITRA folder in the left sidebar. You'll create all files here.</div>
+  </div>
+</section>
+
+<!-- ── S3: POSTGRESQL ──────────────────────────────── -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <div class="step-badge">03</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 03 · Database</div>
+      <div class="section-title">Set Up PostgreSQL Database</div>
+      <div class="section-desc">Create the database and user that MITRA will use. Do this before any backend code.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(3)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>3.1 — Open PostgreSQL shell</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · Mac / Linux</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>psql -U postgres
+# It will ask for password → type: mitra@2024</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">cmd · Windows</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre># Open "SQL Shell (psql)" from Start Menu
+# Press Enter for all defaults, then type your password when asked</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>3.2 — Create database (run inside psql)</div>
+    <div class="alert alert-info"><strong>ℹ️ You are now inside psql</strong>Your terminal prompt should show <code>postgres=#</code> — that means you're connected. Type each line below and press Enter.</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">sql · run inside psql</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>CREATE DATABASE mitradb;
+CREATE USER mitrauser WITH PASSWORD 'mitra@2024';
+GRANT ALL PRIVILEGES ON DATABASE mitradb TO mitrauser;
+\q</pre>
+    </div>
+    <div class="alert alert-ok"><strong>✅ Expected</strong>You should see: CREATE DATABASE, CREATE ROLE, GRANT. Then \q exits psql back to normal terminal.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>3.3 — Verify the database exists</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>psql -U postgres -l
+# You should see "mitradb" in the list</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ── S4: SQL FILES ───────────────────────────────── -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <div class="step-badge">04</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 04 · SQL Files</div>
+      <div class="section-title">Create Tables and Add Sample Data</div>
+      <div class="section-desc">Create two SQL files, then run them to set up all database tables and test data.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(4)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>4.1 — Create file: backend/sql/schema.sql</div>
+    <div class="step-body">In VS Code, right-click the <strong>sql/</strong> folder → New File → name it <strong>schema.sql</strong>. Then paste this entire content:</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/sql/schema.sql</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>-- MITRA - Smart Campus Chatbot - PostgreSQL Schema
+-- Run with: psql -U postgres -d mitradb -f backend/sql/schema.sql
+
+CREATE TABLE IF NOT EXISTS departments (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    code VARCHAR(10) UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS students (
+    id SERIAL PRIMARY KEY,
+    usn VARCHAR(20) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    department_id INTEGER REFERENCES departments(id),
+    semester INTEGER DEFAULT 1,
+    section VARCHAR(5) DEFAULT 'A',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS subjects (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    code VARCHAR(20) UNIQUE NOT NULL,
+    department_id INTEGER REFERENCES departments(id),
+    semester INTEGER NOT NULL,
+    credits INTEGER DEFAULT 4
+);
+
+CREATE TABLE IF NOT EXISTS exams (
+    id SERIAL PRIMARY KEY,
+    subject_id INTEGER REFERENCES subjects(id),
+    exam_type VARCHAR(50) NOT NULL,
+    exam_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    hall VARCHAR(50),
+    max_marks INTEGER DEFAULT 50,
+    semester INTEGER NOT NULL,
+    department_id INTEGER REFERENCES departments(id),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS timetable (
+    id SERIAL PRIMARY KEY,
+    subject_id INTEGER REFERENCES subjects(id),
+    department_id INTEGER REFERENCES departments(id),
+    semester INTEGER NOT NULL,
+    section VARCHAR(5) DEFAULT 'A',
+    day_of_week VARCHAR(15) NOT NULL,
+    period_number INTEGER NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    room VARCHAR(20)
+);
+
+CREATE TABLE IF NOT EXISTS faculty (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(15),
+    department_id INTEGER REFERENCES departments(id),
+    designation VARCHAR(100),
+    cabin VARCHAR(20)
+);
+
+CREATE TABLE IF NOT EXISTS subject_faculty (
+    id SERIAL PRIMARY KEY,
+    subject_id INTEGER REFERENCES subjects(id),
+    faculty_id INTEGER REFERENCES faculty(id)
+);
+
+CREATE TABLE IF NOT EXISTS bus_routes (
+    id SERIAL PRIMARY KEY,
+    route_number VARCHAR(10) UNIQUE NOT NULL,
+    route_name VARCHAR(150) NOT NULL,
+    departure_time TIME NOT NULL,
+    return_time TIME,
+    driver_name VARCHAR(100),
+    driver_phone VARCHAR(15)
+);
+
+CREATE TABLE IF NOT EXISTS bus_stops (
+    id SERIAL PRIMARY KEY,
+    route_id INTEGER REFERENCES bus_routes(id),
+    stop_name VARCHAR(100) NOT NULL,
+    stop_order INTEGER NOT NULL,
+    arrival_time TIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS seating_allocation (
+    id SERIAL PRIMARY KEY,
+    exam_id INTEGER REFERENCES exams(id),
+    student_id INTEGER REFERENCES students(id),
+    hall VARCHAR(50) NOT NULL,
+    seat_number VARCHAR(10) NOT NULL,
+    UNIQUE(exam_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS college_events (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    event_date DATE NOT NULL,
+    event_time TIME,
+    venue VARCHAR(100),
+    organizer VARCHAR(100),
+    registration_link VARCHAR(255),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    body TEXT NOT NULL,
+    target_department_id INTEGER REFERENCES departments(id),
+    sent_at TIMESTAMP DEFAULT NOW(),
+    sent_by VARCHAR(100)
+);
+
+-- Confirm all tables created
+SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename;</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>4.2 — Create file: backend/sql/seed.sql</div>
+    <div class="step-body">Right-click <strong>sql/</strong> folder → New File → name it <strong>seed.sql</strong>:</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/sql/seed.sql</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>-- MITRA - Sample / Seed Data
+-- Run AFTER schema.sql
+
+INSERT INTO departments (name, code) VALUES
+  ('Computer Science and Engineering', 'CSE'),
+  ('Information Science and Engineering', 'ISE'),
+  ('Electronics and Communication Engineering', 'ECE'),
+  ('Mechanical Engineering', 'ME'),
+  ('Civil Engineering', 'CE')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO subjects (name, code, department_id, semester, credits) VALUES
+  ('Database Management Systems', 'CS401', 1, 4, 4),
+  ('Design and Analysis of Algorithms', 'CS402', 1, 4, 4),
+  ('Computer Networks', 'CS403', 1, 4, 4),
+  ('Operating Systems', 'CS404', 1, 4, 4),
+  ('Microprocessors', 'CS405', 1, 4, 3),
+  ('Machine Learning', 'CS601', 1, 6, 4),
+  ('Compiler Design', 'CS602', 1, 6, 4)
+ON CONFLICT DO NOTHING;
+
+-- password_hash below = bcrypt of "test123"
+INSERT INTO students (usn, name, email, password_hash, department_id, semester, section) VALUES
+  ('1BY23CS217', 'Arjun Kumar', 'arjun@bmsit.in',
+   '$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 1, 4, 'A'),
+  ('1BY23CS001', 'Priya Sharma', 'priya@bmsit.in',
+   '$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 1, 4, 'A')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO exams (subject_id, exam_type, exam_date, start_time, end_time, hall, max_marks, semester, department_id) VALUES
+  (1, 'CIA-2', '2026-03-10', '09:00', '10:00', 'Hall A', 30, 4, 1),
+  (2, 'CIA-2', '2026-03-12', '09:00', '10:00', 'Hall B', 30, 4, 1),
+  (3, 'CIA-2', '2026-03-14', '11:00', '12:00', 'Hall C', 30, 4, 1),
+  (4, 'CIA-2', '2026-03-17', '09:00', '10:00', 'Hall A', 30, 4, 1),
+  (5, 'CIA-2', '2026-03-19', '11:00', '12:00', 'Hall B', 30, 4, 1),
+  (1, 'SEE',   '2026-05-10', '09:00', '12:00', 'Main Hall', 100, 4, 1),
+  (2, 'SEE',   '2026-05-13', '09:00', '12:00', 'Main Hall', 100, 4, 1)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO timetable (subject_id, department_id, semester, section, day_of_week, period_number, start_time, end_time, room) VALUES
+  (1, 1, 4, 'A', 'Monday',    1, '08:30', '09:20', 'CS-101'),
+  (2, 1, 4, 'A', 'Monday',    2, '09:20', '10:10', 'CS-101'),
+  (3, 1, 4, 'A', 'Monday',    3, '10:20', '11:10', 'CS-102'),
+  (4, 1, 4, 'A', 'Tuesday',   1, '08:30', '09:20', 'CS-101'),
+  (5, 1, 4, 'A', 'Tuesday',   2, '09:20', '10:10', 'CS-103'),
+  (1, 1, 4, 'A', 'Wednesday', 1, '08:30', '09:20', 'CS-101'),
+  (2, 1, 4, 'A', 'Wednesday', 2, '09:20', '10:10', 'CS-102'),
+  (3, 1, 4, 'A', 'Thursday',  1, '08:30', '09:20', 'CS-103'),
+  (4, 1, 4, 'A', 'Thursday',  2, '09:20', '10:10', 'CS-101'),
+  (5, 1, 4, 'A', 'Friday',    1, '08:30', '09:20', 'CS-102'),
+  (1, 1, 4, 'A', 'Friday',    2, '09:20', '10:10', 'CS-101')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO faculty (name, email, phone, department_id, designation, cabin) VALUES
+  ('Dr. Ramesh Babu',   'ramesh.babu@bmsit.in',  '9880001234', 1, 'Professor & HOD',      'CS-Office-1'),
+  ('Prof. Meena Shetty','meena.shetty@bmsit.in',  '9880005678', 1, 'Associate Professor',  'CS-Office-2'),
+  ('Dr. Suresh Kumar',  'suresh.kumar@bmsit.in',  '9880009012', 1, 'Assistant Professor',  'CS-Office-3'),
+  ('Prof. Anitha Rao',  'anitha.rao@bmsit.in',    '9880003456', 1, 'Assistant Professor',  'CS-Office-4')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO subject_faculty (subject_id, faculty_id) VALUES
+  (1,2),(2,3),(3,1),(4,4),(5,2) ON CONFLICT DO NOTHING;
+
+INSERT INTO bus_routes (route_number, route_name, departure_time, return_time, driver_name, driver_phone) VALUES
+  ('R1','Marathahalli - BMSIT','07:00','17:30','Ramu','9900012345'),
+  ('R2','Whitefield - BMSIT',  '07:15','17:30','Shankar','9900067890'),
+  ('R3','Hebbal - BMSIT',      '07:00','17:45','Venkat','9900054321'),
+  ('R4','JP Nagar - BMSIT',    '07:10','17:30','Gopal','9900011122')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO bus_stops (route_id, stop_name, stop_order, arrival_time) VALUES
+  (1,'Marathahalli Bridge',1,'07:00'),(1,'Brookefield',2,'07:10'),
+  (1,'BMSIT Main Gate',3,'07:45'),
+  (2,'Whitefield',1,'07:15'),(2,'Mahadevapura',2,'07:25'),(2,'BMSIT Main Gate',3,'07:50'),
+  (3,'Hebbal Flyover',1,'07:00'),(3,'Yelahanka',2,'07:15'),(3,'BMSIT Main Gate',3,'08:00')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO college_events (title, description, event_date, event_time, venue, organizer) VALUES
+  ('Technova 2026','Annual National Level Technical Fest','2026-03-15','09:00','College Auditorium','CSE Dept'),
+  ('Freshers Day 2026','Welcome event for first year students','2026-03-20','10:00','Open Air Theatre','Student Council'),
+  ('Industry Expert Talk - AI/ML','Talk by Google Bangalore senior engineer','2026-03-10','14:00','Seminar Hall 1','T&P Cell')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO seating_allocation (exam_id, student_id, hall, seat_number) VALUES
+  (1,1,'Hall A','A-15'),(1,2,'Hall A','A-16'),
+  (2,1,'Hall B','B-08'),(2,2,'Hall B','B-09')
+ON CONFLICT DO NOTHING;
+
+SELECT 'Seed data inserted successfully!' AS status;</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>4.3 — Run both SQL files</div>
+    <div class="step-body">Open your terminal, make sure you're in the MITRA/ folder, then run:</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · run schema first</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>psql -U postgres -d mitradb -f backend/sql/schema.sql</pre>
+    </div>
+    <div class="alert alert-ok"><strong>✅ Expected:</strong> You see table names printed at the end — departments, students, subjects, exams, timetable, faculty, etc.</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · then seed data</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>psql -U postgres -d mitradb -f backend/sql/seed.sql</pre>
+    </div>
+    <div class="alert alert-ok"><strong>✅ Expected:</strong> You see INSERT messages and "Seed data inserted successfully!"</div>
+    <div class="alert alert-warn"><strong>⚠️ Windows path tip</strong>On Windows use backslashes: <code>backend\sql\schema.sql</code></div>
+  </div>
+</section>
+
+<!-- ── S5: VENV + REQUIREMENTS ─────────────────────── -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <div class="step-badge">05</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 05 · Python Environment</div>
+      <div class="section-title">Virtual Environment & Install Packages</div>
+      <div class="section-desc">A virtual environment keeps MITRA's Python packages separate from your system.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(5)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>5.1 — Create requirements.txt</div>
+    <div class="step-body">In VS Code, right-click <strong>backend/</strong> folder → New File → name it <strong>requirements.txt</strong>. Paste:</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/requirements.txt</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+sqlalchemy>=2.0.0
+asyncpg>=0.29.0
+psycopg2-binary>=2.9.9
+python-dotenv>=1.0.0
+passlib[bcrypt]>=1.7.4
+python-jose[cryptography]>=3.3.0
+pydantic[email]>=2.0.0
+python-multipart>=0.0.9
+httpx>=0.27.0</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>5.2 — Create virtual environment and install</div>
+    <div class="step-body">In your terminal, navigate into the backend folder first:</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · Mac / Linux</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>cd MITRA/backend
+
+python -m venv venv
+
+source venv/bin/activate
+# Your prompt will now show (venv) at the start
+
+pip install -r requirements.txt</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">cmd · Windows</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>cd MITRA\backend
+
+python -m venv venv
+
+venv\Scripts\activate
+# Your prompt will now show (venv) at the start
+
+pip install -r requirements.txt</pre>
+    </div>
+    <div class="alert alert-ok"><strong>✅ Expected:</strong> You see many packages being downloaded and installed. Final line: "Successfully installed fastapi uvicorn sqlalchemy..."</div>
+    <div class="alert alert-warn"><strong>⚠️ Important:</strong> Every time you open a new terminal to work on MITRA, you MUST activate the venv first using the activate command above. Without it, Python won't find the packages.</div>
+  </div>
+</section>
+
+<!-- ── S6: ENV FILE ────────────────────────────────── -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <div class="step-badge">06</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 06 · Configuration</div>
+      <div class="section-title">Create the .env File</div>
+      <div class="section-desc">The .env file stores secret values like passwords. It NEVER gets shared or committed to Git.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(6)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/.env</div>
+    <div class="step-body">In VS Code, right-click <strong>backend/</strong> folder → New File → name it exactly <strong>.env</strong> (starts with a dot). Paste:</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/.env</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre># PostgreSQL Connection
+DATABASE_URL=postgresql+asyncpg://postgres:mitra@2024@localhost:5432/mitradb
+
+# JWT Security
+SECRET_KEY=mitra-bmsit-super-secret-key-2024-do-not-share
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+
+# App Settings
+FRONTEND_URL=http://localhost:5500
+APP_PORT=8000</pre>
+      </div>
+    </div>
+    <div class="alert alert-warn"><strong>⚠️ If your PostgreSQL password is different</strong>Change <code>mitra@2024</code> in the DATABASE_URL to whatever password you set during PostgreSQL installation.</div>
+    <div class="alert alert-err"><strong>🔒 Security rule</strong>Never put .env in a GitHub repo. Add it to .gitignore. This file contains your database password.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create .gitignore (to protect .env)</div>
+    <div class="step-body">Right-click <strong>backend/</strong> → New File → name it <strong>.gitignore</strong>:</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/.gitignore</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>.env
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S7: DATABASE.PY ─────────────────────────────── -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <div class="step-badge">07</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 07 · Backend File 1/6</div>
+      <div class="section-title">Create database.py</div>
+      <div class="section-desc">This file creates the connection to PostgreSQL. Every other file uses it.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(7)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/database.py</div>
+    <div class="step-body">Right-click <strong>backend/</strong> → New File → name it <strong>database.py</strong>:</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/database.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.orm import declarative_base, sessionmaker
+from dotenv import load_dotenv
+import os
+
+load_dotenv()  # Reads your .env file
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+# Engine = the actual connection pool to PostgreSQL
+engine = create_async_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
+
+# Session factory - each API request gets its own database session
+AsyncSessionLocal = sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+)
+
+# All models will inherit from this base class
+Base = declarative_base()
+
+
+async def get_db():
+    """Dependency function - gives each route a DB session, then closes it."""
+    async with AsyncSessionLocal() as session:
+        yield session</pre>
+      </div>
+    </div>
+    <div class="alert alert-info"><strong>ℹ️ What is asyncpg?</strong><code>postgresql+asyncpg://</code> in the URL tells SQLAlchemy to use asyncpg — an async PostgreSQL driver. This allows FastAPI to handle thousands of requests without waiting for DB queries to finish one by one.</div>
+  </div>
+</section>
+
+<!-- ── S8: MODELS.PY ──────────────────────────────── -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <div class="step-badge">08</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 08 · Backend File 2/6</div>
+      <div class="section-title">Create models.py</div>
+      <div class="section-desc">Python classes that represent each database table. SQLAlchemy maps Python objects to DB rows.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(8)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/models.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/models.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from sqlalchemy import (
+    Column, Integer, String, Text, Date, Time, DateTime,
+    ForeignKey, UniqueConstraint
+)
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+from database import Base
+
+
+class Department(Base):
+    __tablename__ = "departments"
+    id   = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    code = Column(String(10), unique=True, nullable=False)
+
+    students  = relationship("Student", back_populates="department")
+    subjects  = relationship("Subject", back_populates="department")
+    exams     = relationship("Exam", back_populates="department")
+    timetable = relationship("Timetable", back_populates="department")
+    faculty   = relationship("Faculty", back_populates="department")
+
+
+class Student(Base):
+    __tablename__ = "students"
+    id            = Column(Integer, primary_key=True)
+    usn           = Column(String(20), unique=True, nullable=False)
+    name          = Column(String(100), nullable=False)
+    email         = Column(String(100), unique=True, nullable=False)
+    password_hash = Column(String(255), nullable=False)
+    department_id = Column(Integer, ForeignKey("departments.id"))
+    semester      = Column(Integer, default=1)
+    section       = Column(String(5), default="A")
+    created_at    = Column(DateTime(timezone=True), server_default=func.now())
+
+    department          = relationship("Department", back_populates="students")
+    seating_allocations = relationship("SeatingAllocation", back_populates="student")
+
+
+class Subject(Base):
+    __tablename__ = "subjects"
+    id            = Column(Integer, primary_key=True)
+    name          = Column(String(150), nullable=False)
+    code          = Column(String(20), unique=True, nullable=False)
+    department_id = Column(Integer, ForeignKey("departments.id"))
+    semester      = Column(Integer, nullable=False)
+    credits       = Column(Integer, default=4)
+
+    department      = relationship("Department", back_populates="subjects")
+    exams           = relationship("Exam", back_populates="subject")
+    timetable_slots = relationship("Timetable", back_populates="subject")
+    faculty_links   = relationship("SubjectFaculty", back_populates="subject")
+
+
+class Exam(Base):
+    __tablename__ = "exams"
+    id            = Column(Integer, primary_key=True)
+    subject_id    = Column(Integer, ForeignKey("subjects.id"))
+    exam_type     = Column(String(50), nullable=False)
+    exam_date     = Column(Date, nullable=False)
+    start_time    = Column(Time, nullable=False)
+    end_time      = Column(Time, nullable=False)
+    hall          = Column(String(50))
+    max_marks     = Column(Integer, default=50)
+    semester      = Column(Integer, nullable=False)
+    department_id = Column(Integer, ForeignKey("departments.id"))
+    created_at    = Column(DateTime(timezone=True), server_default=func.now())
+
+    subject    = relationship("Subject", back_populates="exams")
+    department = relationship("Department", back_populates="exams")
+    seating    = relationship("SeatingAllocation", back_populates="exam")
+
+
+class Timetable(Base):
+    __tablename__ = "timetable"
+    id            = Column(Integer, primary_key=True)
+    subject_id    = Column(Integer, ForeignKey("subjects.id"))
+    department_id = Column(Integer, ForeignKey("departments.id"))
+    semester      = Column(Integer, nullable=False)
+    section       = Column(String(5), default="A")
+    day_of_week   = Column(String(15), nullable=False)
+    period_number = Column(Integer, nullable=False)
+    start_time    = Column(Time, nullable=False)
+    end_time      = Column(Time, nullable=False)
+    room          = Column(String(20))
+
+    subject    = relationship("Subject", back_populates="timetable_slots")
+    department = relationship("Department", back_populates="timetable")
+
+
+class Faculty(Base):
+    __tablename__ = "faculty"
+    id            = Column(Integer, primary_key=True)
+    name          = Column(String(100), nullable=False)
+    email         = Column(String(100), unique=True, nullable=False)
+    phone         = Column(String(15))
+    department_id = Column(Integer, ForeignKey("departments.id"))
+    designation   = Column(String(100))
+    cabin         = Column(String(20))
+
+    department    = relationship("Department", back_populates="faculty")
+    subject_links = relationship("SubjectFaculty", back_populates="faculty")
+
+
+class SubjectFaculty(Base):
+    __tablename__ = "subject_faculty"
+    id         = Column(Integer, primary_key=True)
+    subject_id = Column(Integer, ForeignKey("subjects.id"))
+    faculty_id = Column(Integer, ForeignKey("faculty.id"))
+
+    subject = relationship("Subject", back_populates="faculty_links")
+    faculty = relationship("Faculty", back_populates="subject_links")
+
+
+class BusRoute(Base):
+    __tablename__ = "bus_routes"
+    id             = Column(Integer, primary_key=True)
+    route_number   = Column(String(10), unique=True, nullable=False)
+    route_name     = Column(String(150), nullable=False)
+    departure_time = Column(Time, nullable=False)
+    return_time    = Column(Time)
+    driver_name    = Column(String(100))
+    driver_phone   = Column(String(15))
+
+    stops = relationship("BusStop", back_populates="route",
+                         order_by="BusStop.stop_order")
+
+
+class BusStop(Base):
+    __tablename__ = "bus_stops"
+    id           = Column(Integer, primary_key=True)
+    route_id     = Column(Integer, ForeignKey("bus_routes.id"))
+    stop_name    = Column(String(100), nullable=False)
+    stop_order   = Column(Integer, nullable=False)
+    arrival_time = Column(Time, nullable=False)
+
+    route = relationship("BusRoute", back_populates="stops")
+
+
+class SeatingAllocation(Base):
+    __tablename__ = "seating_allocation"
+    __table_args__ = (UniqueConstraint("exam_id", "student_id"),)
+    id          = Column(Integer, primary_key=True)
+    exam_id     = Column(Integer, ForeignKey("exams.id"))
+    student_id  = Column(Integer, ForeignKey("students.id"))
+    hall        = Column(String(50), nullable=False)
+    seat_number = Column(String(10), nullable=False)
+
+    exam    = relationship("Exam", back_populates="seating")
+    student = relationship("Student", back_populates="seating_allocations")
+
+
+class CollegeEvent(Base):
+    __tablename__ = "college_events"
+    id                = Column(Integer, primary_key=True)
+    title             = Column(String(200), nullable=False)
+    description       = Column(Text)
+    event_date        = Column(Date, nullable=False)
+    event_time        = Column(Time)
+    venue             = Column(String(100))
+    organizer         = Column(String(100))
+    registration_link = Column(String(255))
+    created_at        = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id                   = Column(Integer, primary_key=True)
+    title                = Column(String(200), nullable=False)
+    body                 = Column(Text, nullable=False)
+    target_department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)
+    sent_at              = Column(DateTime(timezone=True), server_default=func.now())
+    sent_by              = Column(String(100))</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S9: SCHEMAS.PY ─────────────────────────────── -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <div class="step-badge">09</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 09 · Backend File 3/6</div>
+      <div class="section-title">Create schemas.py</div>
+      <div class="section-desc">Pydantic models that validate all incoming and outgoing data automatically.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(9)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/schemas.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/schemas.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from pydantic import BaseModel, EmailStr
+from datetime import date, time, datetime
+from typing import Optional, List
+
+
+# ── Auth ──────────────────────────────────────────────────────
+class StudentRegister(BaseModel):
+    usn: str
+    name: str
+    email: EmailStr
+    password: str
+    department_code: str = "CSE"
+    semester: int = 4
+    section: str = "A"
+
+class StudentLogin(BaseModel):
+    usn: str
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+class StudentOut(BaseModel):
+    id: int
+    usn: str
+    name: str
+    email: str
+    semester: int
+    section: str
+    department_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ── Subjects ──────────────────────────────────────────────────
+class SubjectOut(BaseModel):
+    id: int
+    name: str
+    code: str
+    credits: int
+
+    class Config:
+        from_attributes = True
+
+
+# ── Exams ─────────────────────────────────────────────────────
+class ExamOut(BaseModel):
+    id: int
+    exam_type: str
+    exam_date: date
+    start_time: time
+    end_time: time
+    hall: Optional[str] = None
+    max_marks: int
+    subject: SubjectOut
+
+    class Config:
+        from_attributes = True
+
+class SeatingOut(BaseModel):
+    hall: str
+    seat_number: str
+    exam: ExamOut
+
+    class Config:
+        from_attributes = True
+
+
+# ── Timetable ─────────────────────────────────────────────────
+class TimetableSlotOut(BaseModel):
+    id: int
+    day_of_week: str
+    period_number: int
+    start_time: time
+    end_time: time
+    room: Optional[str] = None
+    subject: SubjectOut
+
+    class Config:
+        from_attributes = True
+
+
+# ── Faculty ───────────────────────────────────────────────────
+class FacultyOut(BaseModel):
+    id: int
+    name: str
+    email: str
+    phone: Optional[str] = None
+    designation: Optional[str] = None
+    cabin: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ── Transport ─────────────────────────────────────────────────
+class BusStopOut(BaseModel):
+    stop_name: str
+    stop_order: int
+    arrival_time: time
+
+    class Config:
+        from_attributes = True
+
+class BusRouteOut(BaseModel):
+    id: int
+    route_number: str
+    route_name: str
+    departure_time: time
+    return_time: Optional[time] = None
+    driver_name: Optional[str] = None
+    driver_phone: Optional[str] = None
+    stops: List[BusStopOut] = []
+
+    class Config:
+        from_attributes = True
+
+
+# ── Events ────────────────────────────────────────────────────
+class EventOut(BaseModel):
+    id: int
+    title: str
+    description: Optional[str] = None
+    event_date: date
+    event_time: Optional[time] = None
+    venue: Optional[str] = None
+    organizer: Optional[str] = None
+    registration_link: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ── Notifications ─────────────────────────────────────────────
+class NotificationCreate(BaseModel):
+    title: str
+    body: str
+    target_department_id: Optional[int] = None
+    sent_by: str = "Admin"
+
+class NotificationOut(BaseModel):
+    id: int
+    title: str
+    body: str
+    sent_at: datetime
+    sent_by: Optional[str] = None
+
+    class Config:
+        from_attributes = True</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S10: AUTH ROUTER ───────────────────────────── -->
+<section class="section" id="s10">
+  <div class="section-header">
+    <div class="step-badge">10</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 10 · Backend File 4/6</div>
+      <div class="section-title">Create the Auth Router</div>
+      <div class="section-desc">Handles student registration, login, and JWT token-based authentication.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(10)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/__init__.py (empty file)</div>
+    <div class="step-body">Right-click <strong>routers/</strong> folder → New File → name it <strong>__init__.py</strong> and leave it completely empty. Python requires this file to treat the folder as a package.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/auth.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/auth.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from datetime import datetime, timedelta
+from dotenv import load_dotenv
+import os
+
+from database import get_db
+from models import Student, Department
+from schemas import StudentRegister, StudentOut, Token
+
+load_dotenv()
+
+router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+pwd_context   = CryptContext(schemes=["bcrypt"], deprecated="auto")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+SECRET_KEY  = os.getenv("SECRET_KEY", "change-me")
+ALGORITHM   = os.getenv("ALGORITHM", "HS256")
+EXPIRE_MINS = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
+
+
+# ── Helper functions ──────────────────────────────────────────
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(plain, hashed)
+
+def create_token(data: dict) -> str:
+    payload = data.copy()
+    payload["exp"] = datetime.utcnow() + timedelta(minutes=EXPIRE_MINS)
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+
+# ── Used by all protected routes ──────────────────────────────
+async def get_current_student(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db)
+) -> Student:
+    exc = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or expired token",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        usn: str = payload.get("sub")
+        if not usn:
+            raise exc
+    except JWTError:
+        raise exc
+
+    result = await db.execute(select(Student).where(Student.usn == usn))
+    student = result.scalar_one_or_none()
+    if not student:
+        raise exc
+    return student
+
+
+# ── Routes ────────────────────────────────────────────────────
+@router.post("/register", response_model=StudentOut, status_code=201)
+async def register(data: StudentRegister, db: AsyncSession = Depends(get_db)):
+    # Check if USN already exists
+    r = await db.execute(select(Student).where(Student.usn == data.usn.upper()))
+    if r.scalar_one_or_none():
+        raise HTTPException(400, "USN already registered. Please login instead.")
+
+    # Check email
+    r2 = await db.execute(select(Student).where(Student.email == data.email))
+    if r2.scalar_one_or_none():
+        raise HTTPException(400, "Email already registered.")
+
+    # Find department by code
+    r3 = await db.execute(
+        select(Department).where(Department.code == data.department_code.upper())
+    )
+    dept = r3.scalar_one_or_none()
+    if not dept:
+        raise HTTPException(400, f"Department '{data.department_code}' not found. Use: CSE, ISE, ECE, ME, CE")
+
+    student = Student(
+        usn=data.usn.upper(),
+        name=data.name,
+        email=data.email,
+        password_hash=hash_password(data.password),
+        department_id=dept.id,
+        semester=data.semester,
+        section=data.section.upper(),
+    )
+    db.add(student)
+    await db.commit()
+    await db.refresh(student)
+    return student
+
+
+@router.post("/login", response_model=Token)
+async def login(
+    form: OAuth2PasswordRequestForm = Depends(),
+    db: AsyncSession = Depends(get_db),
+):
+    r = await db.execute(
+        select(Student).where(Student.usn == form.username.upper())
+    )
+    student = r.scalar_one_or_none()
+    if not student or not verify_password(form.password, student.password_hash):
+        raise HTTPException(401, "Incorrect USN or password")
+
+    token = create_token({"sub": student.usn})
+    return {"access_token": token, "token_type": "bearer"}
+
+
+@router.get("/me", response_model=StudentOut)
+async def me(current: Student = Depends(get_current_student)):
+    return current</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S11: FEATURE ROUTERS ───────────────────────── -->
+<section class="section" id="s11">
+  <div class="section-header">
+    <div class="step-badge">11</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 11 · Backend File 5/6</div>
+      <div class="section-title">Create All Feature Routers</div>
+      <div class="section-desc">Create 5 files inside routers/ — one for each feature.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(11)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/exams.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/exams.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from datetime import date
+from typing import List
+
+from database import get_db
+from models import Exam, Student, SeatingAllocation
+from schemas import ExamOut, SeatingOut
+from routers.auth import get_current_student
+
+router = APIRouter(prefix="/exams", tags=["Exams"])
+
+
+@router.get("/upcoming", response_model=List[ExamOut])
+async def upcoming_exams(
+    current: Student = Depends(get_current_student),
+    db: AsyncSession = Depends(get_db),
+):
+    """All upcoming exams for the student's department & semester."""
+    r = await db.execute(
+        select(Exam)
+        .where(
+            Exam.department_id == current.department_id,
+            Exam.semester == current.semester,
+            Exam.exam_date >= date.today(),
+        )
+        .options(selectinload(Exam.subject))
+        .order_by(Exam.exam_date, Exam.start_time)
+    )
+    return r.scalars().all()
+
+
+@router.get("/next", response_model=ExamOut)
+async def next_exam(
+    current: Student = Depends(get_current_student),
+    db: AsyncSession = Depends(get_db),
+):
+    """The single nearest upcoming exam."""
+    r = await db.execute(
+        select(Exam)
+        .where(
+            Exam.department_id == current.department_id,
+            Exam.semester == current.semester,
+            Exam.exam_date >= date.today(),
+        )
+        .options(selectinload(Exam.subject))
+        .order_by(Exam.exam_date, Exam.start_time)
+        .limit(1)
+    )
+    exam = r.scalar_one_or_none()
+    if not exam:
+        raise HTTPException(404, "No upcoming exams found")
+    return exam
+
+
+@router.get("/seating", response_model=List[SeatingOut])
+async def my_seating(
+    current: Student = Depends(get_current_student),
+    db: AsyncSession = Depends(get_db),
+):
+    """Seating allocations for this student."""
+    r = await db.execute(
+        select(SeatingAllocation)
+        .where(SeatingAllocation.student_id == current.id)
+        .options(
+            selectinload(SeatingAllocation.exam).selectinload(Exam.subject)
+        )
+    )
+    return r.scalars().all()</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/timetable.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/timetable.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from datetime import datetime
+from typing import List
+
+from database import get_db
+from models import Timetable, Student
+from schemas import TimetableSlotOut
+from routers.auth import get_current_student
+
+router = APIRouter(prefix="/timetable", tags=["Timetable"])
+
+DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+
+
+@router.get("/today", response_model=List[TimetableSlotOut])
+async def today_timetable(
+    current: Student = Depends(get_current_student),
+    db: AsyncSession = Depends(get_db),
+):
+    today = DAYS[datetime.now().weekday()]
+    r = await db.execute(
+        select(Timetable)
+        .where(
+            Timetable.department_id == current.department_id,
+            Timetable.semester == current.semester,
+            Timetable.section == current.section,
+            Timetable.day_of_week == today,
+        )
+        .options(selectinload(Timetable.subject))
+        .order_by(Timetable.period_number)
+    )
+    return r.scalars().all()
+
+
+@router.get("/day", response_model=List[TimetableSlotOut])
+async def day_timetable(
+    day: str = Query(..., description="e.g. Monday"),
+    current: Student = Depends(get_current_student),
+    db: AsyncSession = Depends(get_db),
+):
+    r = await db.execute(
+        select(Timetable)
+        .where(
+            Timetable.department_id == current.department_id,
+            Timetable.semester == current.semester,
+            Timetable.section == current.section,
+            Timetable.day_of_week == day.capitalize(),
+        )
+        .options(selectinload(Timetable.subject))
+        .order_by(Timetable.period_number)
+    )
+    return r.scalars().all()
+
+
+@router.get("/full", response_model=List[TimetableSlotOut])
+async def full_timetable(
+    current: Student = Depends(get_current_student),
+    db: AsyncSession = Depends(get_db),
+):
+    r = await db.execute(
+        select(Timetable)
+        .where(
+            Timetable.department_id == current.department_id,
+            Timetable.semester == current.semester,
+            Timetable.section == current.section,
+        )
+        .options(selectinload(Timetable.subject))
+        .order_by(Timetable.day_of_week, Timetable.period_number)
+    )
+    return r.scalars().all()</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/transport.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/transport.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import APIRouter, Depends, Query, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from typing import List
+
+from database import get_db
+from models import BusRoute, BusStop
+from schemas import BusRouteOut
+
+router = APIRouter(prefix="/transport", tags=["Transport"])
+
+
+@router.get("/routes", response_model=List[BusRouteOut])
+async def all_routes(db: AsyncSession = Depends(get_db)):
+    r = await db.execute(
+        select(BusRoute).options(selectinload(BusRoute.stops))
+    )
+    return r.scalars().all()
+
+
+@router.get("/routes/{route_number}", response_model=BusRouteOut)
+async def route_detail(route_number: str, db: AsyncSession = Depends(get_db)):
+    r = await db.execute(
+        select(BusRoute)
+        .where(BusRoute.route_number == route_number.upper())
+        .options(selectinload(BusRoute.stops))
+    )
+    route = r.scalar_one_or_none()
+    if not route:
+        raise HTTPException(404, f"Route {route_number} not found")
+    return route
+
+
+@router.get("/search", response_model=List[BusRouteOut])
+async def search_by_stop(
+    stop: str = Query(..., description="Stop name to search"),
+    db: AsyncSession = Depends(get_db),
+):
+    r = await db.execute(
+        select(BusStop).where(BusStop.stop_name.ilike(f"%{stop}%"))
+    )
+    stops = r.scalars().all()
+    route_ids = list({s.route_id for s in stops})
+    if not route_ids:
+        return []
+    r2 = await db.execute(
+        select(BusRoute)
+        .where(BusRoute.id.in_(route_ids))
+        .options(selectinload(BusRoute.stops))
+    )
+    return r2.scalars().all()</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/faculty.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/faculty.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from typing import List
+
+from database import get_db
+from models import Faculty
+from schemas import FacultyOut
+
+router = APIRouter(prefix="/faculty", tags=["Faculty"])
+
+
+@router.get("", response_model=List[FacultyOut])
+async def list_faculty(
+    department_id: int = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    q = select(Faculty)
+    if department_id:
+        q = q.where(Faculty.department_id == department_id)
+    r = await db.execute(q.order_by(Faculty.name))
+    return r.scalars().all()
+
+
+@router.get("/search", response_model=List[FacultyOut])
+async def search_faculty(
+    name: str = Query(..., description="Faculty name to search"),
+    db: AsyncSession = Depends(get_db),
+):
+    r = await db.execute(
+        select(Faculty).where(Faculty.name.ilike(f"%{name}%"))
+    )
+    return r.scalars().all()</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/events.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/events.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import APIRouter, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from datetime import date
+from typing import List
+
+from database import get_db
+from models import CollegeEvent
+from schemas import EventOut
+
+router = APIRouter(prefix="/events", tags=["Events"])
+
+
+@router.get("/upcoming", response_model=List[EventOut])
+async def upcoming_events(db: AsyncSession = Depends(get_db)):
+    r = await db.execute(
+        select(CollegeEvent)
+        .where(CollegeEvent.event_date >= date.today())
+        .order_by(CollegeEvent.event_date)
+    )
+    return r.scalars().all()
+
+
+@router.get("", response_model=List[EventOut])
+async def all_events(db: AsyncSession = Depends(get_db)):
+    r = await db.execute(
+        select(CollegeEvent).order_by(CollegeEvent.event_date.desc())
+    )
+    return r.scalars().all()</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/notifications.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/notifications.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import APIRouter, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from typing import List
+
+from database import get_db
+from models import Notification
+from schemas import NotificationCreate, NotificationOut
+
+router = APIRouter(prefix="/notifications", tags=["Notifications"])
+
+
+@router.get("", response_model=List[NotificationOut])
+async def get_notifications(db: AsyncSession = Depends(get_db)):
+    r = await db.execute(
+        select(Notification).order_by(Notification.sent_at.desc()).limit(20)
+    )
+    return r.scalars().all()
+
+
+@router.post("", response_model=NotificationOut, status_code=201)
+async def send_notification(
+    data: NotificationCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    notif = Notification(**data.model_dump())
+    db.add(notif)
+    await db.commit()
+    await db.refresh(notif)
+    return notif</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S12: CHATBOT ───────────────────────────────── -->
+<section class="section" id="s12">
+  <div class="section-header">
+    <div class="step-badge">12</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 12 · Backend File 6/6</div>
+      <div class="section-title">Create the Dialogflow Chatbot Webhook</div>
+      <div class="section-desc">This is the brain — Dialogflow calls this when a student asks a question. It reads the intent, queries the DB, and returns a natural language answer.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(12)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/routers/chatbot.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/routers/chatbot.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>"""
+MITRA Dialogflow Webhook
+Dialogflow sends POST here when it needs real data.
+We detect the intent, query DB, return a text response.
+
+Supported intents:
+  exam.internal.next   → next CIA exam
+  exam.upcoming.all    → all upcoming exams
+  timetable.today      → today's schedule
+  timetable.day        → schedule for given day
+  bus.route.query      → all bus routes
+  bus.stop.search      → routes through a stop
+  faculty.contact      → faculty contact info
+  event.upcoming       → upcoming college events
+  exam.seating         → seating allocation
+"""
+
+from fastapi import APIRouter, Request
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from datetime import date, datetime
+from typing import Any, Dict
+
+from database import AsyncSessionLocal
+from models import Exam, Timetable, BusRoute, BusStop, Faculty, CollegeEvent, Student, SeatingAllocation
+
+router = APIRouter(prefix="/chatbot", tags=["Chatbot"])
+
+DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+
+
+def df_response(text: str) -> Dict[str, Any]:
+    """Build exact JSON format Dialogflow expects."""
+    return {
+        "fulfillmentText": text,
+        "fulfillmentMessages": [{"text": {"text": [text]}}]
+    }
+
+
+@router.post("/webhook")
+async def dialogflow_webhook(request: Request):
+    body = await request.json()
+    query_result = body.get("queryResult", {})
+    intent_name  = query_result.get("intent", {}).get("displayName", "")
+    parameters   = query_result.get("parameters", {})
+    usn          = parameters.get("usn", "")
+
+    async with AsyncSessionLocal() as db:
+
+        # ── exam.internal.next ─────────────────────────────────
+        if intent_name == "exam.internal.next":
+            r = await db.execute(
+                select(Exam)
+                .where(Exam.exam_date >= date.today(), Exam.exam_type.like("CIA%"))
+                .options(selectinload(Exam.subject))
+                .order_by(Exam.exam_date).limit(1)
+            )
+            exam = r.scalar_one_or_none()
+            if not exam:
+                return df_response("No upcoming CIA exams found.")
+            return df_response(
+                f"📝 Your next internal exam is {exam.exam_type} for "
+                f"{exam.subject.name} on {exam.exam_date.strftime('%A, %d %B %Y')} "
+                f"from {exam.start_time.strftime('%I:%M %p')} to {exam.end_time.strftime('%I:%M %p')} "
+                f"in {exam.hall or 'TBD'}."
+            )
+
+        # ── exam.upcoming.all ──────────────────────────────────
+        elif intent_name == "exam.upcoming.all":
+            r = await db.execute(
+                select(Exam).where(Exam.exam_date >= date.today())
+                .options(selectinload(Exam.subject))
+                .order_by(Exam.exam_date).limit(10)
+            )
+            exams = r.scalars().all()
+            if not exams:
+                return df_response("No upcoming exams found.")
+            lines = ["📋 Upcoming Exams:"]
+            for e in exams:
+                lines.append(
+                    f"• {e.subject.name} ({e.exam_type}) — "
+                    f"{e.exam_date.strftime('%d %b')} at {e.start_time.strftime('%I:%M %p')}"
+                )
+            return df_response("\n".join(lines))
+
+        # ── timetable.today ────────────────────────────────────
+        elif intent_name == "timetable.today":
+            today = DAYS[datetime.now().weekday()]
+            r = await db.execute(
+                select(Timetable).where(Timetable.day_of_week == today)
+                .options(selectinload(Timetable.subject))
+                .order_by(Timetable.period_number).limit(10)
+            )
+            slots = r.scalars().all()
+            if not slots:
+                return df_response(f"No classes scheduled for today ({today}).")
+            lines = [f"📅 Today's Schedule ({today}):"]
+            for s in slots:
+                lines.append(
+                    f"• Period {s.period_number}: {s.subject.name} "
+                    f"({s.start_time.strftime('%I:%M')}–{s.end_time.strftime('%I:%M %p')}) "
+                    f"Room: {s.room or 'TBD'}"
+                )
+            return df_response("\n".join(lines))
+
+        # ── timetable.day ──────────────────────────────────────
+        elif intent_name == "timetable.day":
+            day_param = parameters.get("day-of-week", "")
+            if isinstance(day_param, dict):
+                day_param = day_param.get("original", "")
+            day = day_param.strip().capitalize() if day_param else DAYS[datetime.now().weekday()]
+            r = await db.execute(
+                select(Timetable).where(Timetable.day_of_week == day)
+                .options(selectinload(Timetable.subject))
+                .order_by(Timetable.period_number)
+            )
+            slots = r.scalars().all()
+            if not slots:
+                return df_response(f"No classes scheduled for {day}.")
+            lines = [f"📅 {day}'s Schedule:"]
+            for s in slots:
+                lines.append(
+                    f"• Period {s.period_number}: {s.subject.name} "
+                    f"({s.start_time.strftime('%I:%M')}–{s.end_time.strftime('%I:%M %p')})"
+                )
+            return df_response("\n".join(lines))
+
+        # ── bus.route.query ────────────────────────────────────
+        elif intent_name == "bus.route.query":
+            r = await db.execute(
+                select(BusRoute).options(selectinload(BusRoute.stops))
+            )
+            routes = r.scalars().all()
+            if not routes:
+                return df_response("No bus routes found.")
+            lines = ["🚌 BMSIT Bus Routes:"]
+            for rt in routes:
+                lines.append(
+                    f"• Route {rt.route_number}: {rt.route_name} "
+                    f"— Departs {rt.departure_time.strftime('%I:%M %p')}"
+                )
+            return df_response("\n".join(lines))
+
+        # ── bus.stop.search ────────────────────────────────────
+        elif intent_name == "bus.stop.search":
+            stop_name = parameters.get("bus-stop", "")
+            if not stop_name:
+                return df_response("Which stop are you looking for?")
+            r = await db.execute(
+                select(BusStop).where(BusStop.stop_name.ilike(f"%{stop_name}%"))
+            )
+            stops = r.scalars().all()
+            if not stops:
+                return df_response(f"No buses found through '{stop_name}'.")
+            route_ids = list({s.route_id for s in stops})
+            r2 = await db.execute(select(BusRoute).where(BusRoute.id.in_(route_ids)))
+            routes = r2.scalars().all()
+            route_list = ", ".join(f"Route {rt.route_number}" for rt in routes)
+            return df_response(f"🚌 Buses via '{stop_name}': {route_list}")
+
+        # ── faculty.contact ────────────────────────────────────
+        elif intent_name == "faculty.contact":
+            faculty_name = parameters.get("faculty-name", "")
+            if not faculty_name:
+                return df_response("Please provide the faculty member's name.")
+            r = await db.execute(
+                select(Faculty).where(Faculty.name.ilike(f"%{faculty_name}%"))
+            )
+            flist = r.scalars().all()
+            if not flist:
+                return df_response(f"Faculty '{faculty_name}' not found.")
+            f = flist[0]
+            return df_response(
+                f"👩‍🏫 {f.name} ({f.designation or 'Faculty'})\n"
+                f"📧 {f.email}\n📞 {f.phone or 'N/A'}\n🚪 Cabin: {f.cabin or 'N/A'}"
+            )
+
+        # ── event.upcoming ─────────────────────────────────────
+        elif intent_name == "event.upcoming":
+            r = await db.execute(
+                select(CollegeEvent)
+                .where(CollegeEvent.event_date >= date.today())
+                .order_by(CollegeEvent.event_date).limit(5)
+            )
+            events = r.scalars().all()
+            if not events:
+                return df_response("No upcoming events at BMSIT.")
+            lines = ["🎉 Upcoming Events:"]
+            for ev in events:
+                lines.append(
+                    f"• {ev.title} — {ev.event_date.strftime('%d %b %Y')} "
+                    f"at {ev.venue or 'TBD'}"
+                )
+            return df_response("\n".join(lines))
+
+        # ── exam.seating ───────────────────────────────────────
+        elif intent_name == "exam.seating":
+            if not usn:
+                return df_response("Please provide your USN to check seating.")
+            r = await db.execute(select(Student).where(Student.usn == usn.upper()))
+            student = r.scalar_one_or_none()
+            if not student:
+                return df_response(f"Student {usn} not found.")
+            r2 = await db.execute(
+                select(SeatingAllocation)
+                .where(SeatingAllocation.student_id == student.id)
+                .options(
+                    selectinload(SeatingAllocation.exam).selectinload(Exam.subject)
+                )
+            )
+            allocs = r2.scalars().all()
+            if not allocs:
+                return df_response("No seating allocation found yet.")
+            lines = [f"💺 Seating for {student.name}:"]
+            for a in allocs:
+                lines.append(
+                    f"• {a.exam.subject.name} ({a.exam.exam_type}): "
+                    f"Hall {a.hall}, Seat {a.seat_number}"
+                )
+            return df_response("\n".join(lines))
+
+        # ── Default / Fallback ─────────────────────────────────
+        else:
+            return df_response(
+                "Hi! I'm MITRA 🤖 — BMSIT's Smart Campus Assistant.\n\n"
+                "I can help you with:\n"
+                "📝 Exam schedules\n📅 Class timetables\n🚌 Bus routes\n"
+                "👩‍🏫 Faculty contacts\n🎉 College events\n💺 Seating allocations\n\n"
+                "Just ask me anything!"
+            )</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S13: MAIN.PY + RUN ─────────────────────────── -->
+<section class="section" id="s13">
+  <div class="section-header">
+    <div class="step-badge">13</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 13 · Final Backend File</div>
+      <div class="section-title">Create main.py and Run the Server</div>
+      <div class="section-desc">The entry point that wires everything together. After this step your API is running!</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(13)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create backend/main.py</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">backend/main.py</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+# Import all models so SQLAlchemy knows about them before creating tables
+from database import engine, Base
+import models  # noqa: F401
+
+from routers import auth, exams, timetable, transport, faculty, events, chatbot, notifications
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Runs on startup: creates all DB tables automatically."""
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    print("✅ Database tables verified/created.")
+    yield
+    print("Server shutting down.")
+
+
+app = FastAPI(
+    title="MITRA — Smart Campus Assistant API",
+    description="BMSIT Smart Campus Chatbot Backend — FastAPI + PostgreSQL",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+# Allow the React frontend to talk to this API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        os.getenv("FRONTEND_URL", "http://localhost:5500"),
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "null",   # for opening index.html directly from file system
+        "*",      # ← remove this in production
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register all routers
+app.include_router(auth.router)
+app.include_router(exams.router)
+app.include_router(timetable.router)
+app.include_router(transport.router)
+app.include_router(faculty.router)
+app.include_router(events.router)
+app.include_router(chatbot.router)
+app.include_router(notifications.router)
+
+
+@app.get("/", tags=["Health"])
+async def root():
+    return {
+        "status": "ok",
+        "project": "MITRA — Smart Campus Assistant",
+        "college": "BMSIT",
+        "docs": "/docs",
+        "version": "1.0.0",
+    }
+
+@app.get("/health", tags=["Health"])
+async def health():
+    return {"status": "healthy"}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Run the backend server!</div>
+    <div class="step-body">Make sure your terminal is inside the <strong>backend/</strong> folder with the venv activated, then run:</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>uvicorn main:app --reload --port 8000</pre>
+    </div>
+    <div class="alert alert-ok"><strong>✅ Expected output (you MUST see both lines):</strong>
+INFO: Uvicorn running on http://127.0.0.1:8000
+INFO: Started reloader process</div>
+    <div class="step-body">Now open your browser and go to:</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">url</span></div>
+<pre>http://localhost:8000/docs</pre>
+    </div>
+    <div class="step-body">You'll see Swagger UI — an interactive API explorer. Test every endpoint here!</div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Quick API test (open a new terminal window)</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · test health check</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>curl http://localhost:8000/
+# Expected: {"status":"ok","project":"MITRA...}</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · test bus routes (no login needed)</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>curl http://localhost:8000/transport/routes
+# Expected: JSON array of bus routes with stops</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · register a student</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>curl -X POST http://localhost:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"usn":"1BY23CS999","name":"Test User","email":"test@bmsit.in","password":"test123"}'</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · login and get token</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>curl -X POST http://localhost:8000/auth/login \
+  -d "username=1BY23CS217&password=test123"
+# Copy the access_token from the response!</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ── S14: FRONTEND ──────────────────────────────── -->
+<section class="section" id="s14">
+  <div class="section-header">
+    <div class="step-badge">14</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 14 · Frontend</div>
+      <div class="section-title">Create the React Web App</div>
+      <div class="section-desc">A single HTML file — no build tools, no npm, no setup. Open it in a browser and it works.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(14)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Create frontend/index.html</div>
+    <div class="step-body">Right-click the <strong>frontend/</strong> folder → New File → name it <strong>index.html</strong>. This is a large file — click show code, then copy all:</div>
+    <div class="file-block">
+      <div class="file-header">
+        <div class="file-name">frontend/index.html</div>
+        <div class="file-actions">
+          <button class="toggle-btn" onclick="toggleFile(this)">show code</button>
+          <button class="copy-btn" onclick="copyFileContent(this)">copy all</button>
+        </div>
+      </div>
+      <div class="file-content">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"/&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"/&gt;
+  &lt;title&gt;MITRA — BMSIT Smart Campus Assistant&lt;/title&gt;
+  &lt;script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"&gt;&lt;/script&gt;
+  &lt;script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"&gt;&lt;/script&gt;
+  &lt;script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --primary: #1a237e; --primary-light: #3949ab; --accent: #ff6f00;
+      --bg: #f0f2f5; --white: #ffffff; --text: #1a1a2e; --subtext: #5c6776;
+      --border: #e0e4ec; --success: #2e7d32; --danger: #c62828; --radius: 14px;
+      --shadow: 0 4px 24px rgba(26,35,126,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); }
+    .app { display: flex; flex-direction: column; min-height: 100vh; }
+    .navbar { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 12px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
+    .navbar-brand { display: flex; align-items: center; gap: 12px; }
+    .navbar-brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+    .navbar-brand p { font-size: 11px; opacity: 0.8; }
+    .navbar-right { display: flex; align-items: center; gap: 12px; }
+    .user-badge { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 6px 14px; font-size: 13px; }
+    .main-layout { display: flex; flex: 1; overflow: hidden; }
+    .sidebar { width: 220px; background: var(--white); border-right: 1px solid var(--border); padding: 20px 0; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .sidebar-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; font-size: 14px; color: var(--subtext); border-left: 3px solid transparent; font-weight: 500; transition: all 0.15s; }
+    .sidebar-item:hover { background: #f0f4ff; color: var(--primary); }
+    .sidebar-item.active { background: #e8eeff; color: var(--primary); border-left-color: var(--primary); font-weight: 600; }
+    .content { flex: 1; padding: 28px; overflow-y: auto; }
+    .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px; }
+    .card-title { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .stat-card { border-radius: var(--radius); padding: 20px; text-align: center; color: white; }
+    .stat-blue { background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
+    .stat-orange { background: linear-gradient(135deg, #e65100, #ff6f00); }
+    .stat-green { background: linear-gradient(135deg, #1b5e20, #2e7d32); }
+    .stat-num { font-size: 32px; font-weight: 800; }
+    .stat-label { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    .stat-icon { font-size: 28px; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #f0f4ff; color: var(--primary); text-align: left; padding: 12px 14px; font-weight: 600; border-bottom: 2px solid var(--border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: #fafbff; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge-blue { background: #e3f2fd; color: #1565c0; }
+    .badge-orange { background: #fff3e0; color: #e65100; }
+    .badge-green { background: #e8f5e9; color: #2e7d32; }
+    .badge-red { background: #ffebee; color: #c62828; }
+    .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 140px); }
+    .chat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { background: #e8eeff; color: var(--primary); border: none; border-radius: 20px; padding: 7px 15px; font-size: 13px; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+    .chip:hover { background: var(--primary); color: white; }
+    .messages { flex: 1; overflow-y: auto; padding: 16px; background: #f7f9ff; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { display: flex; gap: 10px; }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-bubble { max-width: 72%; padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+    .msg.bot .msg-bubble { background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-bottom-left-radius: 4px; }
+    .msg.user .msg-bubble { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-bottom-right-radius: 4px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; background: #e8eeff; }
+    .chat-row { display: flex; gap: 10px; }
+    .chat-input { flex: 1; padding: 12px 18px; border: 2px solid var(--border); border-radius: 30px; font-size: 14px; outline: none; }
+    .chat-input:focus { border-color: var(--primary); }
+    .btn { padding: 10px 22px; border: none; border-radius: 30px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-accent { background: var(--accent); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .typing { display: flex; gap: 4px; align-items: center; }
+    .typing span { width: 8px; height: 8px; background: var(--primary-light); border-radius: 50%; animation: bounce 1s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+    .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary), #283593, var(--primary-light)); }
+    .auth-card { background: white; border-radius: 20px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+    .auth-logo { text-align: center; margin-bottom: 28px; }
+    .auth-logo .big { font-size: 48px; }
+    .auth-logo h2 { color: var(--primary); font-size: 28px; font-weight: 800; letter-spacing: 2px; }
+    .auth-logo p { color: var(--subtext); font-size: 13px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--subtext); margin-bottom: 6px; }
+    input[type=text], input[type=email], input[type=password], select { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; transition: border 0.2s; font-family: inherit; }
+    input:focus, select:focus { border-color: var(--primary); }
+    .auth-btn { width: 100%; margin-top: 8px; padding: 13px; font-size: 15px; }
+    .auth-switch { text-align: center; margin-top: 18px; font-size: 13px; color: var(--subtext); }
+    .auth-switch span { color: var(--primary); font-weight: 600; cursor: pointer; }
+    .err { background: #ffebee; color: var(--danger); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; }
+    .route-card { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+    .route-hdr { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 14px 18px; display: flex; justify-content: space-between; }
+    .route-stops { padding: 14px 18px; }
+    .stop-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+    .stop-row:last-child { border-bottom: none; }
+    .stop-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+    .stop-time { color: var(--subtext); font-size: 12px; margin-left: auto; }
+    .tt-slot { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .tt-slot:last-child { border-bottom: none; }
+    .period-badge { width: 26px; height: 26px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .event-card { border-left: 4px solid var(--accent); padding: 14px 18px; background: #fffbf0; border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 12px; }
+    .event-title { font-weight: 700; color: var(--primary); font-size: 15px; }
+    .event-meta { font-size: 12px; color: var(--subtext); margin-top: 4px; }
+    .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 30px auto; display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 768px) { .sidebar { display: none; } .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id="root"&gt;&lt;/div&gt;
+&lt;script type="text/babel"&gt;
+const { useState, useEffect, useRef } = React;
+const API = "http://localhost:8000";
+
+function getToken() { return localStorage.getItem("mitra_token"); }
+function setToken(t) { localStorage.setItem("mitra_token", t); }
+function clearToken() { localStorage.removeItem("mitra_token"); }
+
+async function api(path, opts = {}) {
+  const token = getToken();
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...opts.headers,
+    },
+  });
+  if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || "Request failed"); }
+  return res.json();
+}
+
+const CHIPS = [
+  { label: "📝 Next Exam", intent: "exam.internal.next" },
+  { label: "📋 All Exams", intent: "exam.upcoming.all" },
+  { label: "📅 Today's Classes", intent: "timetable.today" },
+  { label: "🚌 Bus Routes", intent: "bus.route.query" },
+  { label: "🎉 Upcoming Events", intent: "event.upcoming" },
+];
+const NAV = [
+  { id: "dashboard", icon: "🏠", label: "Dashboard" },
+  { id: "chat",      icon: "💬", label: "MITRA Chat" },
+  { id: "exams",     icon: "📝", label: "Exams" },
+  { id: "timetable", icon: "📅", label: "Timetable" },
+  { id: "transport", icon: "🚌", label: "Transport" },
+  { id: "events",    icon: "🎉", label: "Events" },
+  { id: "faculty",   icon: "👩‍🏫", label: "Faculty" },
+];
+
+function AuthPage({ onLogin }) {
+  const [mode, setMode] = useState("login");
+  const [form, setForm] = useState({ usn:"", password:"", name:"", email:"", department_code:"CSE", semester:4, section:"A" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const set = (k,v) => setForm(f => ({...f,[k]:v}));
+
+  async function submit(e) {
+    e.preventDefault(); setError(""); setLoading(true);
+    try {
+      if (mode === "login") {
+        const body = new URLSearchParams({ username: form.usn, password: form.password });
+        const res = await fetch(API + "/auth/login", { method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body });
+        if (!res.ok) { const err = await res.json(); throw new Error(err.detail); }
+        const data = await res.json();
+        setToken(data.access_token);
+        const me = await api("/auth/me");
+        onLogin(me);
+      } else {
+        await api("/auth/register", { method:"POST", body: JSON.stringify(form) });
+        setMode("login"); alert("Registered! Please login.");
+      }
+    } catch(err) { setError(err.message); } finally { setLoading(false); }
+  }
+
+  return (
+    &lt;div className="auth-page"&gt;
+      &lt;div className="auth-card"&gt;
+        &lt;div className="auth-logo"&gt;
+          &lt;div className="big"&gt;🎓&lt;/div&gt;
+          &lt;h2&gt;M.I.T.R.A.&lt;/h2&gt;
+          &lt;p&gt;BMSIT Smart Campus Assistant&lt;/p&gt;
+        &lt;/div&gt;
+        {error &amp;&amp; &lt;div className="err"&gt;{error}&lt;/div&gt;}
+        &lt;form onSubmit={submit}&gt;
+          &lt;div className="form-group"&gt;&lt;label&gt;USN&lt;/label&gt;&lt;input type="text" placeholder="e.g. 1BY23CS217" value={form.usn} onChange={e=&gt;set("usn",e.target.value)} required/&gt;&lt;/div&gt;
+          {mode==="register" &amp;&amp; &lt;&gt;
+            &lt;div className="form-group"&gt;&lt;label&gt;Full Name&lt;/label&gt;&lt;input type="text" value={form.name} onChange={e=&gt;set("name",e.target.value)} required/&gt;&lt;/div&gt;
+            &lt;div className="form-group"&gt;&lt;label&gt;Email&lt;/label&gt;&lt;input type="email" value={form.email} onChange={e=&gt;set("email",e.target.value)} required/&gt;&lt;/div&gt;
+            &lt;div className="grid-2"&gt;
+              &lt;div className="form-group"&gt;&lt;label&gt;Department&lt;/label&gt;&lt;select value={form.department_code} onChange={e=&gt;set("department_code",e.target.value)}&gt;{["CSE","ISE","ECE","ME","CE"].map(d=&gt;&lt;option key={d}&gt;{d}&lt;/option&gt;)}&lt;/select&gt;&lt;/div&gt;
+              &lt;div className="form-group"&gt;&lt;label&gt;Semester&lt;/label&gt;&lt;select value={form.semester} onChange={e=&gt;set("semester",+e.target.value)}&gt;{[1,2,3,4,5,6,7,8].map(s=&gt;&lt;option key={s}&gt;{s}&lt;/option&gt;)}&lt;/select&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/&gt;}
+          &lt;div className="form-group"&gt;&lt;label&gt;Password&lt;/label&gt;&lt;input type="password" value={form.password} onChange={e=&gt;set("password",e.target.value)} required/&gt;&lt;/div&gt;
+          &lt;button className="btn btn-primary auth-btn" type="submit" disabled={loading}&gt;{loading?"Please wait…":mode==="login"?"Login":"Register"}&lt;/button&gt;
+        &lt;/form&gt;
+        &lt;div className="auth-switch"&gt;
+          {mode==="login"?&lt;&gt;New? &lt;span onClick={()=&gt;setMode("register")}&gt;Register&lt;/span&gt;&lt;/&gt;:&lt;&gt;Have account? &lt;span onClick={()=&gt;setMode("login")}&gt;Login&lt;/span&gt;&lt;/&gt;}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+function detectIntent(text) {
+  const t = text.toLowerCase();
+  if ((t.includes("next")||t.includes("upcoming")) &amp;&amp; (t.includes("cia")||t.includes("internal"))) return "exam.internal.next";
+  if (t.includes("all") &amp;&amp; t.includes("exam") || t.includes("exam schedule")) return "exam.upcoming.all";
+  if (t.includes("today") &amp;&amp; (t.includes("class")||t.includes("period")||t.includes("timetable"))) return "timetable.today";
+  if (t.includes("timetable")||t.includes("schedule")) return "timetable.today";
+  if (t.includes("bus")||t.includes("route")||t.includes("transport")) return "bus.route.query";
+  if (t.includes("event")||t.includes("fest")||t.includes("technova")) return "event.upcoming";
+  if (t.includes("seat")||t.includes("hall")||t.includes("allocation")) return "exam.seating";
+  if (t.includes("faculty")||t.includes("professor")||t.includes("contact")) return "faculty.contact";
+  return "default";
+}
+
+function ChatPage({ user }) {
+  const [messages, setMessages] = useState([
+    { role:"bot", text:`Hi ${user.name}! 👋 I'm MITRA. Ask me about exams, timetables, bus routes, events, or faculty contacts!` }
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const bottom = useRef(null);
+  useEffect(() =&gt; { bottom.current?.scrollIntoView({behavior:"smooth"}); }, [messages]);
+
+  async function ask(text) {
+    if (!text.trim()) return;
+    setMessages(m =&gt; [...m, {role:"user",text}]);
+    setInput(""); setLoading(true);
+    try {
+      const payload = { queryResult: { queryText: text, intent: { displayName: detectIntent(text) }, parameters: {} } };
+      const data = await api("/chatbot/webhook", { method:"POST", body: JSON.stringify(payload) });
+      setMessages(m =&gt; [...m, {role:"bot", text: data.fulfillmentText}]);
+    } catch { setMessages(m =&gt; [...m, {role:"bot", text:"Sorry, connection error. Make sure the backend is running."}]); }
+    setLoading(false);
+  }
+
+  return (
+    &lt;div className="chat-wrap"&gt;
+      &lt;div className="chat-chips"&gt;
+        {CHIPS.map(c =&gt; &lt;button key={c.intent} className="chip" onClick={()=&gt;ask(c.label)}&gt;{c.label}&lt;/button&gt;)}
+      &lt;/div&gt;
+      &lt;div className="messages"&gt;
+        {messages.map((m,i) =&gt; (
+          &lt;div key={i} className={`msg ${m.role}`}&gt;
+            &lt;div className="avatar"&gt;{m.role==="bot"?"🤖":"👤"}&lt;/div&gt;
+            &lt;div className="msg-bubble"&gt;{m.text}&lt;/div&gt;
+          &lt;/div&gt;
+        ))}
+        {loading &amp;&amp; &lt;div className="msg bot"&gt;&lt;div className="avatar"&gt;🤖&lt;/div&gt;&lt;div className="msg-bubble"&gt;&lt;div className="typing"&gt;&lt;span/&gt;&lt;span/&gt;&lt;span/&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;}
+        &lt;div ref={bottom}/&gt;
+      &lt;/div&gt;
+      &lt;div className="chat-row"&gt;
+        &lt;input className="chat-input" placeholder="Ask MITRA anything…" value={input}
+          onChange={e=&gt;setInput(e.target.value)} onKeyDown={e=&gt;e.key==="Enter"&amp;&amp;ask(input)}/&gt;
+        &lt;button className="btn btn-primary" onClick={()=&gt;ask(input)}&gt;Send&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+function ExamsPage() {
+  const [exams, setExams] = useState([]);
+  const [seating, setSeating] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("upcoming");
+  useEffect(() =&gt; {
+    Promise.all([api("/exams/upcoming"), api("/exams/seating")])
+      .then(([e,s]) =&gt; { setExams(e); setSeating(s); }).catch(()=&gt;{}).finally(()=&gt;setLoading(false));
+  }, []);
+  if (loading) return &lt;div className="spinner"/&gt;;
+  const tc = t =&gt; t.startsWith("CIA")?"badge-orange":t==="SEE"?"badge-red":"badge-blue";
+  return (
+    &lt;div&gt;
+      &lt;div style={{display:"flex",gap:10,marginBottom:20}}&gt;
+        {["upcoming","seating"].map(t =&gt; &lt;button key={t} className={`btn ${tab===t?"btn-primary":"btn-accent"}`} onClick={()=&gt;setTab(t)} style={{padding:"8px 20px"}}&gt;{t==="upcoming"?"📋 Exams":"💺 Seating"}&lt;/button&gt;)}
+      &lt;/div&gt;
+      {tab==="upcoming"&amp;&amp;&lt;div className="card"&gt;&lt;div className="card-title"&gt;📋 Upcoming Exams&lt;/div&gt;
+        {exams.length===0?&lt;p style={{color:"var(--subtext)"}}&gt;No upcoming exams.&lt;/p&gt;:
+        &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Subject&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Date&lt;/th&gt;&lt;th&gt;Time&lt;/th&gt;&lt;th&gt;Hall&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+          {exams.map(e=&gt;&lt;tr key={e.id}&gt;
+            &lt;td&gt;&lt;strong&gt;{e.subject.name}&lt;/strong&gt;&lt;br/&gt;&lt;small style={{color:"var(--subtext)"}}&gt;{e.subject.code}&lt;/small&gt;&lt;/td&gt;
+            &lt;td&gt;&lt;span className={`badge ${tc(e.exam_type)}`}&gt;{e.exam_type}&lt;/span&gt;&lt;/td&gt;
+            &lt;td&gt;{new Date(e.exam_date).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}&lt;/td&gt;
+            &lt;td&gt;{e.start_time}–{e.end_time}&lt;/td&gt;
+            &lt;td&gt;{e.hall||"TBD"}&lt;/td&gt;
+          &lt;/tr&gt;)}
+        &lt;/tbody&gt;&lt;/table&gt;}&lt;/div&gt;}
+      {tab==="seating"&amp;&amp;&lt;div className="card"&gt;&lt;div className="card-title"&gt;💺 Seating Allocation&lt;/div&gt;
+        {seating.length===0?&lt;p style={{color:"var(--subtext)"}}&gt;No seating yet.&lt;/p&gt;:
+        &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Subject&lt;/th&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Hall&lt;/th&gt;&lt;th&gt;Seat&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+          {seating.map((s,i)=&gt;&lt;tr key={i}&gt;
+            &lt;td&gt;&lt;strong&gt;{s.exam.subject.name}&lt;/strong&gt;&lt;/td&gt;
+            &lt;td&gt;&lt;span className={`badge ${tc(s.exam.exam_type)}`}&gt;{s.exam.exam_type}&lt;/span&gt;&lt;/td&gt;
+            &lt;td&gt;{s.hall}&lt;/td&gt;&lt;td&gt;&lt;strong style={{color:"var(--primary)"}}&gt;{s.seat_number}&lt;/strong&gt;&lt;/td&gt;
+          &lt;/tr&gt;)}
+        &lt;/tbody&gt;&lt;/table&gt;}&lt;/div&gt;}
+    &lt;/div&gt;
+  );
+}
+
+function TimetablePage() {
+  const [full, setFull] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeDay, setActiveDay] = useState("Monday");
+  const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const todayName = DAYS[new Date().getDay()-1]||"Monday";
+  useEffect(() =&gt; { api("/timetable/full").then(setFull).catch(()=&gt;{}).finally(()=&gt;setLoading(false)); }, []);
+  if (loading) return &lt;div className="spinner"/&gt;;
+  const slots = full.filter(s=&gt;s.day_of_week===activeDay);
+  return (
+    &lt;div className="card"&gt;
+      &lt;div className="card-title"&gt;📅 Weekly Timetable&lt;/div&gt;
+      &lt;div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:20}}&gt;
+        {DAYS.map(d=&gt;&lt;button key={d} onClick={()=&gt;setActiveDay(d)}
+          style={{padding:"7px 16px",border:"none",borderRadius:8,cursor:"pointer",background:activeDay===d?"var(--primary)":"#f0f4ff",color:activeDay===d?"white":"var(--primary)",fontWeight:600,fontSize:13}}&gt;
+          {d}{d===todayName?" (Today)":""}
+        &lt;/button&gt;)}
+      &lt;/div&gt;
+      {slots.length===0?&lt;p style={{color:"var(--subtext)"}}&gt;No classes on {activeDay}.&lt;/p&gt;:
+      &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Time&lt;/th&gt;&lt;th&gt;Subject&lt;/th&gt;&lt;th&gt;Code&lt;/th&gt;&lt;th&gt;Room&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+        {slots.map(s=&gt;&lt;tr key={s.id}&gt;
+          &lt;td&gt;&lt;div className="period-badge" style={{margin:"auto 0"}}&gt;{s.period_number}&lt;/div&gt;&lt;/td&gt;
+          &lt;td style={{whiteSpace:"nowrap"}}&gt;{s.start_time}–{s.end_time}&lt;/td&gt;
+          &lt;td&gt;&lt;strong&gt;{s.subject.name}&lt;/strong&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;span className="badge badge-blue"&gt;{s.subject.code}&lt;/span&gt;&lt;/td&gt;
+          &lt;td&gt;{s.room||"—"}&lt;/td&gt;
+        &lt;/tr&gt;)}
+      &lt;/tbody&gt;&lt;/table&gt;}
+    &lt;/div&gt;
+  );
+}
+
+function TransportPage() {
+  const [routes, setRoutes] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  useEffect(() =&gt; { api("/transport/routes").then(setRoutes).catch(()=&gt;{}).finally(()=&gt;setLoading(false)); }, []);
+  if (loading) return &lt;div className="spinner"/&gt;;
+  const filtered = routes.filter(r=&gt;r.route_name.toLowerCase().includes(search.toLowerCase())||r.stops.some(s=&gt;s.stop_name.toLowerCase().includes(search.toLowerCase())));
+  return (
+    &lt;div&gt;
+      &lt;div className="card"&gt;
+        &lt;div className="card-title"&gt;🚌 Bus Routes&lt;/div&gt;
+        &lt;input type="text" placeholder="Search route or stop name…" value={search} onChange={e=&gt;setSearch(e.target.value)} style={{marginBottom:16,maxWidth:360}}/&gt;
+        {filtered.map(rt=&gt;(
+          &lt;div key={rt.id} className="route-card"&gt;
+            &lt;div className="route-hdr"&gt;
+              &lt;strong&gt;Route {rt.route_number}: {rt.route_name}&lt;/strong&gt;
+              &lt;span style={{fontSize:13}}&gt;🕐 {rt.departure_time}&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div className="route-stops"&gt;
+              &lt;div style={{fontSize:12,color:"var(--subtext)",marginBottom:8}}&gt;Driver: {rt.driver_name||"—"} · 📞 {rt.driver_phone||"—"}&lt;/div&gt;
+              {rt.stops.map((s,i)=&gt;&lt;div key={i} className="stop-row"&gt;
+                &lt;div className="stop-dot"/&gt;&lt;span&gt;{s.stop_name}&lt;/span&gt;&lt;span className="stop-time"&gt;🕐 {s.arrival_time}&lt;/span&gt;
+              &lt;/div&gt;)}
+            &lt;/div&gt;
+          &lt;/div&gt;
+        ))}
+        {filtered.length===0&amp;&amp;&lt;p style={{color:"var(--subtext)"}}&gt;No routes found.&lt;/p&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+function EventsPage() {
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() =&gt; { api("/events/upcoming").then(setEvents).catch(()=&gt;{}).finally(()=&gt;setLoading(false)); }, []);
+  if (loading) return &lt;div className="spinner"/&gt;;
+  return (
+    &lt;div className="card"&gt;
+      &lt;div className="card-title"&gt;🎉 Upcoming Events&lt;/div&gt;
+      {events.length===0?&lt;p style={{color:"var(--subtext)"}}&gt;No upcoming events.&lt;/p&gt;:
+      events.map(ev=&gt;&lt;div key={ev.id} className="event-card"&gt;
+        &lt;div className="event-title"&gt;{ev.title}&lt;/div&gt;
+        &lt;div className="event-meta"&gt;📅 {new Date(ev.event_date).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}{ev.venue&amp;&amp;` · 📍 ${ev.venue}`}{ev.organizer&amp;&amp;` · 👤 ${ev.organizer}`}&lt;/div&gt;
+        {ev.description&amp;&amp;&lt;p style={{fontSize:13,marginTop:8}}&gt;{ev.description}&lt;/p&gt;}
+      &lt;/div&gt;)}
+    &lt;/div&gt;
+  );
+}
+
+function FacultyPage() {
+  const [faculty, setFaculty] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  async function load(q="") {
+    setLoading(true);
+    const data = q ? await api(`/faculty/search?name=${encodeURIComponent(q)}`) : await api("/faculty");
+    setFaculty(data); setLoading(false);
+  }
+  useEffect(() =&gt; { load(); }, []);
+  return (
+    &lt;div className="card"&gt;
+      &lt;div className="card-title"&gt;👩‍🏫 Faculty Directory&lt;/div&gt;
+      &lt;div style={{display:"flex",gap:10,marginBottom:18}}&gt;
+        &lt;input type="text" placeholder="Search by name…" value={search} onChange={e=&gt;setSearch(e.target.value)} style={{maxWidth:300}}/&gt;
+        &lt;button className="btn btn-primary" style={{padding:"8px 18px"}} onClick={()=&gt;load(search)}&gt;Search&lt;/button&gt;
+        &lt;button className="btn" style={{padding:"8px 18px",background:"#f0f4ff",color:"var(--primary)"}} onClick={()=&gt;{setSearch("");load("");}}&gt;Clear&lt;/button&gt;
+      &lt;/div&gt;
+      {loading?&lt;div className="spinner"/&gt;:
+      &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Designation&lt;/th&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Phone&lt;/th&gt;&lt;th&gt;Cabin&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+        {faculty.map(f=&gt;&lt;tr key={f.id}&gt;
+          &lt;td&gt;&lt;strong&gt;{f.name}&lt;/strong&gt;&lt;/td&gt;
+          &lt;td&gt;{f.designation||"—"}&lt;/td&gt;
+          &lt;td&gt;&lt;a href={`mailto:${f.email}`} style={{color:"var(--primary)"}}&gt;{f.email}&lt;/a&gt;&lt;/td&gt;
+          &lt;td&gt;{f.phone||"—"}&lt;/td&gt;
+          &lt;td&gt;{f.cabin||"—"}&lt;/td&gt;
+        &lt;/tr&gt;)}
+        {faculty.length===0&amp;&amp;&lt;tr&gt;&lt;td colSpan={5} style={{color:"var(--subtext)",textAlign:"center"}}&gt;No faculty found.&lt;/td&gt;&lt;/tr&gt;}
+      &lt;/tbody&gt;&lt;/table&gt;}
+    &lt;/div&gt;
+  );
+}
+
+function Dashboard({ user }) {
+  const [stats, setStats] = useState({exams:0,routes:0,events:0});
+  const [nextExam, setNextExam] = useState(null);
+  const [todayClasses, setTodayClasses] = useState([]);
+  useEffect(() =&gt; {
+    api("/exams/upcoming").then(e=&gt;setStats(s=&gt;({...s,exams:e.length}))).catch(()=&gt;{});
+    api("/transport/routes").then(r=&gt;setStats(s=&gt;({...s,routes:r.length}))).catch(()=&gt;{});
+    api("/events/upcoming").then(ev=&gt;setStats(s=&gt;({...s,events:ev.length}))).catch(()=&gt;{});
+    api("/exams/next").then(setNextExam).catch(()=&gt;{});
+    api("/timetable/today").then(setTodayClasses).catch(()=&gt;{});
+  },[]);
+  const today = new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+  return (
+    &lt;div&gt;
+      &lt;div style={{marginBottom:24}}&gt;
+        &lt;h2 style={{color:"var(--primary)",fontSize:22}}&gt;Welcome back, {user.name}! 👋&lt;/h2&gt;
+        &lt;p style={{color:"var(--subtext)",fontSize:14,marginTop:4}}&gt;{today} · Semester {user.semester}, Section {user.section}&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div className="grid-3" style={{marginBottom:24}}&gt;
+        &lt;div className="stat-card stat-blue"&gt;&lt;div className="stat-icon"&gt;📝&lt;/div&gt;&lt;div className="stat-num"&gt;{stats.exams}&lt;/div&gt;&lt;div className="stat-label"&gt;Upcoming Exams&lt;/div&gt;&lt;/div&gt;
+        &lt;div className="stat-card stat-orange"&gt;&lt;div className="stat-icon"&gt;🚌&lt;/div&gt;&lt;div className="stat-num"&gt;{stats.routes}&lt;/div&gt;&lt;div className="stat-label"&gt;Bus Routes&lt;/div&gt;&lt;/div&gt;
+        &lt;div className="stat-card stat-green"&gt;&lt;div className="stat-icon"&gt;🎉&lt;/div&gt;&lt;div className="stat-num"&gt;{stats.events}&lt;/div&gt;&lt;div className="stat-label"&gt;Events&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div className="grid-2"&gt;
+        &lt;div className="card"&gt;
+          &lt;div className="card-title"&gt;📝 Next Exam&lt;/div&gt;
+          {nextExam?&lt;div&gt;
+            &lt;p style={{fontSize:17,fontWeight:700,color:"var(--primary)"}}&gt;{nextExam.subject.name}&lt;/p&gt;
+            &lt;p style={{color:"var(--subtext)",fontSize:13,marginTop:4}}&gt;{nextExam.exam_type}&lt;/p&gt;
+            &lt;p style={{marginTop:10,fontSize:14}}&gt;📅 {new Date(nextExam.exam_date).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}&lt;br/&gt;🕐 {nextExam.start_time}–{nextExam.end_time}&lt;br/&gt;🏛️ {nextExam.hall||"TBD"}&lt;/p&gt;
+          &lt;/div&gt;:&lt;p style={{color:"var(--subtext)"}}&gt;No upcoming exams.&lt;/p&gt;}
+        &lt;/div&gt;
+        &lt;div className="card"&gt;
+          &lt;div className="card-title"&gt;📅 Today's Classes&lt;/div&gt;
+          {todayClasses.length===0?&lt;p style={{color:"var(--subtext)"}}&gt;No classes today.&lt;/p&gt;:
+          todayClasses.map(s=&gt;&lt;div key={s.id} className="tt-slot"&gt;
+            &lt;div className="period-badge"&gt;{s.period_number}&lt;/div&gt;
+            &lt;div&gt;&lt;strong style={{fontSize:13}}&gt;{s.subject.name}&lt;/strong&gt;&lt;br/&gt;&lt;span style={{color:"var(--subtext)",fontSize:12}}&gt;{s.start_time}–{s.end_time} · {s.room||"TBD"}&lt;/span&gt;&lt;/div&gt;
+          &lt;/div&gt;)}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [page, setPage] = useState("dashboard");
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() =&gt; {
+    const t = getToken();
+    if (t) { api("/auth/me").then(u=&gt;setUser(u)).catch(()=&gt;clearToken()).finally(()=&gt;setAuthChecked(true)); }
+    else setAuthChecked(true);
+  }, []);
+
+  function logout() { clearToken(); setUser(null); setPage("dashboard"); }
+  if (!authChecked) return &lt;div style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"100vh"}}&gt;&lt;div className="spinner"/&gt;&lt;/div&gt;;
+  if (!user) return &lt;AuthPage onLogin={u=&gt;{setUser(u);setPage("dashboard");}}/&gt;;
+
+  const PAGES = { dashboard:&lt;Dashboard user={user}/&gt;, chat:&lt;ChatPage user={user}/&gt;, exams:&lt;ExamsPage/&gt;, timetable:&lt;TimetablePage/&gt;, transport:&lt;TransportPage/&gt;, events:&lt;EventsPage/&gt;, faculty:&lt;FacultyPage/&gt; };
+
+  return (
+    &lt;div className="app"&gt;
+      &lt;nav className="navbar"&gt;
+        &lt;div className="navbar-brand"&gt;
+          &lt;span style={{fontSize:26}}&gt;🎓&lt;/span&gt;
+          &lt;div&gt;&lt;h1&gt;M.I.T.R.A.&lt;/h1&gt;&lt;p&gt;BMSIT Smart Campus Assistant&lt;/p&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div className="navbar-right"&gt;
+          &lt;div className="user-badge"&gt;👤 {user.name} · {user.usn}&lt;/div&gt;
+          &lt;button className="btn btn-danger" onClick={logout} style={{padding:"7px 16px",fontSize:13}}&gt;Logout&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/nav&gt;
+      &lt;div className="main-layout"&gt;
+        &lt;aside className="sidebar"&gt;
+          {NAV.map(n=&gt;&lt;div key={n.id} className={`sidebar-item ${page===n.id?"active":""}`} onClick={()=&gt;setPage(n.id)}&gt;
+            &lt;span&gt;{n.icon}&lt;/span&gt;&lt;span&gt;{n.label}&lt;/span&gt;
+          &lt;/div&gt;)}
+        &lt;/aside&gt;
+        &lt;main className="content"&gt;{PAGES[page]||&lt;Dashboard user={user}/&gt;}&lt;/main&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(&lt;App/&gt;);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-title"><div class="dot"></div>Open the frontend</div>
+      <div class="step-body">Right-click <strong>frontend/index.html</strong> in VS Code → <strong>Open with Live Server</strong>. It opens at <code>http://127.0.0.1:5500/frontend/index.html</code></div>
+      <div class="alert alert-warn"><strong>⚠️ Backend must be running!</strong>Open a separate terminal, navigate to backend/, activate venv, and run <code>uvicorn main:app --reload</code> before opening the frontend.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S15: FULL TEST ──────────────────────────────── -->
+<section class="section" id="s15">
+  <div class="section-header">
+    <div class="step-badge">15</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 15 · Testing</div>
+      <div class="section-title">Test the Full System End-to-End</div>
+      <div class="section-desc">Verify every component works together before calling it done.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(15)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Checklist — complete all of these</div>
+    <ul class="checklist">
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Backend server running at <strong>http://localhost:8000</strong></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Swagger docs visible at <strong>http://localhost:8000/docs</strong></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Frontend open at <strong>http://127.0.0.1:5500/frontend/index.html</strong></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Login with USN: <strong>1BY23CS217</strong>, Password: <strong>test123</strong></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Dashboard shows exam count, bus routes, events</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Chat → click "📝 Next Exam" chip → see exam data from DB</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Exams page shows upcoming exams table</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Transport page shows bus routes with stops</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Faculty page shows faculty directory</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Register a new student from the login screen</div></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>Test chatbot webhook directly</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · test chatbot endpoint</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>curl -X POST http://localhost:8000/chatbot/webhook \
+  -H "Content-Type: application/json" \
+  -d '{"queryResult":{"intent":{"displayName":"exam.internal.next"},"parameters":{}}}'
+
+# Expected response:
+# {"fulfillmentText": "📝 Your next internal exam is CIA-2 for..."}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ── S16: DIALOGFLOW ─────────────────────────────── -->
+<section class="section" id="s16">
+  <div class="section-header">
+    <div class="step-badge">16</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 16 · AI Integration (Optional)</div>
+      <div class="section-title">Connect Dialogflow for Natural Language AI</div>
+      <div class="section-desc">Without Dialogflow, the chatbot uses simple keyword matching. With Dialogflow, students can ask questions in any natural language.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(16)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>16.1 — Create Dialogflow Agent</div>
+    <ul class="checklist">
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Go to <a href="https://console.cloud.google.com" target="_blank" style="color:var(--blue)">console.cloud.google.com</a> → New Project → Name: <strong>mitra-bmsit</strong></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Go to <a href="https://dialogflow.cloud.google.com" target="_blank" style="color:var(--blue)">dialogflow.cloud.google.com</a> → Create Agent</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Agent Name: <strong>MITRA-BMSIT</strong>, Language: English, Timezone: India (IST)</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Select project: mitra-bmsit → Create</div></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>16.2 — Create all 7 Intents</div>
+    <div class="step-body">For each intent: Click Intents → + → Set name → Add training phrases → Enable Webhook → Save</div>
+    <table class="info-table">
+      <tr><th>Intent Name</th><th>Training Phrases (add 5+ for each)</th></tr>
+      <tr><td><code>exam.internal.next</code></td><td>when is my next internal exam, next CIA exam, upcoming internal, when is CIA-2</td></tr>
+      <tr><td><code>exam.upcoming.all</code></td><td>show all exams, exam schedule, what exams are coming, list my exams</td></tr>
+      <tr><td><code>timetable.today</code></td><td>today's classes, which periods today, today's timetable, what class now</td></tr>
+      <tr><td><code>timetable.day</code></td><td>classes on Monday, Tuesday schedule, what's on Wednesday</td></tr>
+      <tr><td><code>bus.route.query</code></td><td>show bus routes, how to get to college, bus timings, available buses</td></tr>
+      <tr><td><code>event.upcoming</code></td><td>upcoming events, any fests, college events, what's happening</td></tr>
+      <tr><td><code>faculty.contact</code></td><td>contact of Ramesh Babu, email of professor Meena, reach Suresh Kumar</td></tr>
+    </table>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>16.3 — Expose backend with ngrok</div>
+    <div class="step-body">Download ngrok from <a href="https://ngrok.com/download" target="_blank" style="color:var(--blue)">ngrok.com/download</a>, then run:</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash · new terminal (keep backend running!)</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>ngrok http 8000
+# Copy the https URL shown, e.g. https://abc123.ngrok-free.app</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>16.4 — Connect Dialogflow to your backend</div>
+    <ul class="checklist">
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">In Dialogflow, click <strong>Fulfillment</strong> in left sidebar</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Toggle Webhook to <strong>ENABLED</strong></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">URL: <code>https://YOUR-NGROK-URL.ngrok-free.app/chatbot/webhook</code></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Click <strong>SAVE</strong></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Test in Dialogflow console: type "when is my next internal exam" → you should see real DB data in the response!</div></li>
+    </ul>
+    <div class="alert alert-warn"><strong>⚠️ ngrok URL changes every restart</strong>Each time you restart ngrok you get a new URL and must update it in Dialogflow. For a permanent URL, use Render.com (Step 17).</div>
+  </div>
+</section>
+
+<!-- ── S17: DEPLOY ────────────────────────────────── -->
+<section class="section" id="s17">
+  <div class="section-header">
+    <div class="step-badge">17</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 17 · Deployment (Optional)</div>
+      <div class="section-title">Deploy to the Internet for Free</div>
+      <div class="section-desc">Total cost: ₹0. No credit card required on any platform.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(17)">✓ Done</button>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>17.1 — Cloud Database: Neon.tech (Free PostgreSQL)</div>
+    <ul class="checklist">
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Sign up at <a href="https://neon.tech" target="_blank" style="color:var(--blue)">neon.tech</a> (no credit card)</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">New Project → Name: mitra-bmsit → Region: ap-south-1 (Mumbai)</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Copy the connection string shown</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">In Neon SQL Editor, paste and run schema.sql and seed.sql</div></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>17.2 — Push backend to GitHub</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<pre>cd MITRA/backend
+git init
+git add .
+git commit -m "MITRA FastAPI Backend v1.0"
+# Create repo on github.com, then:
+git remote add origin https://github.com/YOUR_USERNAME/mitra-backend.git
+git push -u origin main</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>17.3 — Deploy backend: Render.com (Free hosting)</div>
+    <ul class="checklist">
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Sign up at <a href="https://render.com" target="_blank" style="color:var(--blue)">render.com</a></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">New → Web Service → Connect your GitHub repo</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Build Command: <code>pip install -r requirements.txt</code></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Start Command: <code>uvicorn main:app --host 0.0.0.0 --port $PORT</code></div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Add Environment Variables (DATABASE_URL from Neon, SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES)</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Deploy! Your backend URL: <code>https://mitra-backend.onrender.com</code></div></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><div class="dot"></div>17.4 — Deploy frontend: Netlify (Drag and Drop)</div>
+    <ul class="checklist">
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Change <code>const API = "http://localhost:8000"</code> in index.html to your Render URL</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Go to <a href="https://netlify.com" target="_blank" style="color:var(--blue)">netlify.com</a> → Drop frontend/ folder into deploy area</div></li>
+      <li><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Get public URL instantly — share with all BMSIT students!</div></li>
+    </ul>
+    <div class="alert alert-ok"><strong>✅ After deploying:</strong>Update the Dialogflow webhook URL to your Render URL. You no longer need ngrok — your backend is live 24/7!</div>
+  </div>
+</section>
+
+<!-- ── S18: ERRORS ────────────────────────────────── -->
+<section class="section" id="s18">
+  <div class="section-header">
+    <div class="step-badge">18</div>
+    <div class="section-title-wrap">
+      <div class="section-num">Step 18 · Troubleshooting</div>
+      <div class="section-title">Common Errors and How to Fix Them</div>
+      <div class="section-desc">If something goes wrong, find your error here.</div>
+    </div>
+    <button class="section-done-btn" onclick="markDone(18)">✓ Read it</button>
+  </div>
+
+  <div class="error-grid">
+    <div class="error-card">
+      <div class="error-title">connection refused / could not connect to server</div>
+      <div class="error-cause">Cause: PostgreSQL is not running.</div>
+      <div class="error-fix">Fix: Start PostgreSQL. Mac: brew services start postgresql. Windows: Open Services → PostgreSQL → Start. Linux: sudo systemctl start postgresql</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">ModuleNotFoundError: No module named 'fastapi'</div>
+      <div class="error-cause">Cause: Virtual environment is not activated.</div>
+      <div class="error-fix">Fix: Run "source venv/bin/activate" (Mac/Linux) or "venv\Scripts\activate" (Windows) in the backend/ folder, then try again.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">DETAIL: password authentication failed for user "postgres"</div>
+      <div class="error-cause">Cause: Wrong password in .env DATABASE_URL.</div>
+      <div class="error-fix">Fix: Open backend/.env and update the password in DATABASE_URL to match your PostgreSQL install password.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">CORS error in browser console</div>
+      <div class="error-cause">Cause: Frontend URL not in the backend CORS whitelist.</div>
+      <div class="error-fix">Fix: In main.py, add your frontend URL to allow_origins. Or keep "*" in there during development.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">422 Unprocessable Entity</div>
+      <div class="error-cause">Cause: Sending wrong data shape to an endpoint.</div>
+      <div class="error-fix">Fix: Open /docs in browser, look at the exact schema for that endpoint. Check that your JSON field names match exactly.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">401 Unauthorized on any exam/timetable route</div>
+      <div class="error-cause">Cause: Missing or expired JWT token.</div>
+      <div class="error-fix">Fix: Login again via POST /auth/login, copy the access_token, and send it as "Authorization: Bearer YOUR_TOKEN" header.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">Tables don't exist / relation "exams" does not exist</div>
+      <div class="error-cause">Cause: schema.sql was not run, or was run on wrong database.</div>
+      <div class="error-fix">Fix: Run: psql -U postgres -d mitradb -f backend/sql/schema.sql</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">Dialogflow webhook call failed</div>
+      <div class="error-cause">Cause: ngrok is not running or URL is wrong.</div>
+      <div class="error-fix">Fix: 1) Make sure backend server is running. 2) Start ngrok: ngrok http 8000. 3) Copy the new https URL. 4) Update Dialogflow Fulfillment webhook URL. 5) Save and test again.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">Cannot find module / ImportError in routers</div>
+      <div class="error-cause">Cause: Missing __init__.py in routers/ folder, or wrong import path.</div>
+      <div class="error-fix">Fix: Make sure routers/__init__.py exists (even if empty). Check that imports say "from routers.auth import..." not "from auth import...".</div>
+    </div>
+    <div class="error-card">
+      <div class="error-title">Frontend shows "Sorry, connection error"</div>
+      <div class="error-cause">Cause: Backend server is not running on port 8000.</div>
+      <div class="error-fix">Fix: Open a terminal in backend/, activate venv, run "uvicorn main:app --reload". Keep this terminal open.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+// ── Progress tracking ──────────────────────────────────────
+const TOTAL = 19;
+const done = new Set([0]); // Section 0 always done
+
+function markDone(n) {
+  if (done.has(n)) {
+    done.delete(n);
+  } else {
+    done.add(n);
+  }
+  updateProgress();
+  updateNavItem(n);
+  const section = document.getElementById("s" + n);
+  if (section) section.classList.toggle("done-section", done.has(n));
+}
+
+function updateProgress() {
+  const pct = Math.round((done.size / TOTAL) * 100);
+  document.getElementById("pct").textContent = pct + "%";
+  document.getElementById("prog").style.width = pct + "%";
+}
+
+function updateNavItem(n) {
+  const el = document.querySelector(`[data-sec="${n}"]`);
+  if (!el) return;
+  el.classList.toggle("done", done.has(n));
+  el.querySelector(".check").textContent = done.has(n) ? "✓" : "";
+}
+
+// ── Copy buttons ───────────────────────────────────────────
+function copyCode(btn) {
+  const pre = btn.closest(".code-block").querySelector("pre");
+  navigator.clipboard.writeText(pre.textContent.trim()).then(() => {
+    btn.textContent = "copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "copy"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+function copyFileContent(btn) {
+  const fileBlock = btn.closest(".file-block");
+  const pre = fileBlock.querySelector("pre");
+  if (!pre) { alert("Click 'show code' first to reveal the content."); return; }
+  navigator.clipboard.writeText(pre.textContent.trim()).then(() => {
+    btn.textContent = "copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "copy all"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+// ── Toggle file code blocks ────────────────────────────────
+function toggleFile(btn) {
+  const fileBlock = btn.closest(".file-block");
+  const content = fileBlock.querySelector(".file-content");
+  const isOpen = content.classList.contains("open");
+  content.classList.toggle("open");
+  btn.textContent = isOpen ? "show code" : "hide code";
+}
+
+// ── Checklist ──────────────────────────────────────────────
+function toggleCheck(el) {
+  el.classList.toggle("checked");
+  const text = el.nextElementSibling;
+  if (text) text.classList.toggle("checked-text");
+}
+
+// ── Active nav on scroll ───────────────────────────────────
+const sections = document.querySelectorAll("section.section");
+const navItems = document.querySelectorAll(".nav-item");
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navItems.forEach(ni => {
+        ni.classList.toggle("active", ni.getAttribute("href") === "#" + id);
+      });
+    }
+  });
+}, { threshold: 0.3, rootMargin: "-20px 0px -70% 0px" });
+
+sections.forEach(s => observer.observe(s));
+
+// Init
+updateProgress();
+// Mark s0 nav item as done
+document.querySelector('[data-sec="0"]').classList.add("done");
+document.querySelector('[data-sec="0"] .check').textContent = "✓";
+</script>
+</body>
+</html>

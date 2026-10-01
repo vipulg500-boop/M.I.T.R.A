@@ -1,0 +1,9 @@
+MITRA opening 
+
+cd onedrivve
+cd desktop
+cd mitra
+cd backend
+venv\Scripts\activate
+
+uvicorn main:app --reload

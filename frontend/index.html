@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MITRA — BMSIT Smart Campus Assistant</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg:       #f4f6fb;
+  --surface:  #ffffff;
+  --border:   #e3e8f0;
+  --navy:     #1a237e;
+  --navy2:    #283593;
+  --navy3:    #3949ab;
+  --gold:     #f5a623;
+  --gold2:    #e8960f;
+  --green:    #1b8a4f;
+  --green2:   #22c069;
+  --red:      #c62828;
+  --teal:     #00695c;
+  --purple:   #6a1b9a;
+  --orange:   #e65100;
+  --text:     #1a1f36;
+  --muted:    #64748b;
+  --dim:      #94a3b8;
+  --radius:   12px;
+  --shadow:   0 2px 16px rgba(26,35,126,0.08);
+  --shadow-lg:0 8px 40px rgba(26,35,126,0.14);
+  --font:     'Plus Jakarta Sans', sans-serif;
+  --mono:     'JetBrains Mono', monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* ── layout ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;background:var(--navy);
+  position:fixed;top:0;left:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;z-index:50;
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:3px}
+
+.sb-logo{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.sb-logo-title{font-size:20px;font-weight:800;color:#fff;letter-spacing:2px}
+.sb-logo-sub{font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px;line-height:1.4}
+.sb-logo-sem{display:inline-block;background:rgba(245,166,35,0.18);color:var(--gold);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:6px;font-family:var(--mono)}
+
+.sb-section{padding:12px 0}
+.sb-label{font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;padding:8px 20px 4px;font-weight:700}
+.sb-item{
+  display:flex;align-items:center;gap:10px;padding:9px 20px;
+  cursor:pointer;color:rgba(255,255,255,0.55);font-size:13px;font-weight:500;
+  border-left:3px solid transparent;transition:all 0.15s;text-decoration:none;
+}
+.sb-item:hover{background:rgba(255,255,255,0.06);color:#fff}
+.sb-item.active{color:#fff;border-left-color:var(--gold);background:rgba(245,166,35,0.1)}
+.sb-item .ico{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--gold);color:#000;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;font-family:var(--mono)}
+
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── topbar ── */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 28px;height:60px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:40;
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.page-title{font-size:17px;font-weight:700;color:var(--text)}
+.page-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.user-pill{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:6px}
+.btn-sm{padding:6px 14px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all 0.15s}
+.btn-danger{background:#ffebee;color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy2)}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover{background:var(--gold2)}
+
+.content{flex:1;padding:24px 28px 60px}
+
+/* ── cards ── */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border:1px solid var(--border)}
+.card-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card + .card{margin-top:16px}
+
+/* ── grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+
+/* ── stat cards ── */
+.stat{border-radius:var(--radius);padding:18px 20px;color:#fff;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;right:-16px;bottom:-16px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.08)}
+.stat-navy{background:linear-gradient(135deg,var(--navy),var(--navy3))}
+.stat-gold{background:linear-gradient(135deg,#c77a00,var(--gold))}
+.stat-green{background:linear-gradient(135deg,#0d6e3a,var(--green))}
+.stat-teal{background:linear-gradient(135deg,var(--teal),#00897b)}
+.stat-purple{background:linear-gradient(135deg,var(--purple),#8e24aa)}
+.stat-orange{background:linear-gradient(135deg,#bf360c,var(--orange))}
+.stat-red{background:linear-gradient(135deg,#7f0000,var(--red))}
+.stat-dim{background:linear-gradient(135deg,#37474f,#546e7a)}
+.stat-icon{font-size:22px;margin-bottom:8px;display:block}
+.stat-num{font-size:30px;font-weight:800;font-family:var(--mono);line-height:1}
+.stat-num.small{font-size:20px}
+.stat-label{font-size:11px;opacity:0.85;margin-top:4px;font-weight:500}
+.stat-sub{font-size:10px;opacity:0.65;margin-top:2px}
+
+/* ── countdown card ── */
+.countdown-card{background:linear-gradient(135deg,var(--navy) 0%,#1a3a8f 60%,#283593 100%);border-radius:var(--radius);padding:22px 24px;color:#fff;position:relative;overflow:hidden}
+.countdown-card::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(245,166,35,0.1)}
+.cd-label{font-size:11px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.cd-event{font-size:17px;font-weight:700;margin:6px 0;color:#fff}
+.cd-date{font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:14px}
+.cd-nums{display:flex;gap:10px}
+.cd-box{background:rgba(255,255,255,0.12);border-radius:8px;padding:10px 14px;text-align:center;min-width:56px}
+.cd-n{font-size:24px;font-weight:800;font-family:var(--mono);color:#fff;line-height:1}
+.cd-u{font-size:9px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+/* ── utsaha card ── */
+.utsaha-card{background:linear-gradient(135deg,#7b1fa2,#9c27b0);border-radius:var(--radius);padding:20px;color:#fff;position:relative;overflow:hidden}
+.utsaha-card::before{content:'🎉';position:absolute;right:16px;top:10px;font-size:48px;opacity:0.2}
+.utsaha-title{font-size:20px;font-weight:800;letter-spacing:1px}
+.utsaha-sub{font-size:12px;opacity:0.75;margin-top:4px}
+.utsaha-date{font-size:15px;font-weight:700;margin-top:12px;color:#f8bbd0}
+.utsaha-venue{font-size:12px;opacity:0.7;margin-top:4px}
+.utsaha-tag{display:inline-block;background:rgba(255,255,255,0.2);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;margin-top:10px}
+
+/* ── timeline / events list ── */
+.ev-list{display:flex;flex-direction:column;gap:10px}
+.ev-item{display:flex;gap:14px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);position:relative;transition:all 0.15s}
+.ev-item:hover{border-color:var(--navy3);background:#fff}
+.ev-date-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:42px}
+.ev-day{font-size:20px;font-weight:800;color:var(--navy);font-family:var(--mono);line-height:1}
+.ev-mon{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.ev-divider{width:2px;background:var(--border);flex:1;margin:4px 0}
+.ev-content{flex:1;min-width:0}
+.ev-title{font-size:13px;font-weight:700;color:var(--text);line-height:1.35}
+.ev-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ev-chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:2px 9px;font-size:10px;color:var(--muted);font-weight:500}
+.ev-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;flex-shrink:0;align-self:flex-start}
+.tag-holiday{background:#fce4ec;color:#880e4f}
+.tag-exam{background:#fff3e0;color:#e65100}
+.tag-project{background:#e8f5e9;color:#1b5e20}
+.tag-admin{background:#e3f2fd;color:#0d47a1}
+.tag-event{background:#f3e5f5;color:#6a1b9a}
+.tag-feedback{background:#fff8e1;color:#f57f17}
+.tag-today{background:var(--navy);color:#fff}
+.ev-past{opacity:0.45}
+
+/* ── search bar ── */
+.search-wrap{display:flex;gap:10px;margin-bottom:20px}
+.search-input{flex:1;padding:11px 16px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none;transition:border 0.2s}
+.search-input:focus{border-color:var(--navy3)}
+.search-result-count{font-size:12px;color:var(--muted);margin-bottom:12px}
+.search-highlight{background:#fff3cd;padding:0 3px;border-radius:3px;font-weight:600}
+
+/* ── calendar filter tabs ── */
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter-tab{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);transition:all 0.15s}
+.filter-tab:hover{border-color:var(--navy3);color:var(--navy)}
+.filter-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* ── chat ── */
+.chat-shell{display:flex;flex-direction:column;height:calc(100vh - 145px)}
+.chat-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.chip{background:var(--bg);border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600;color:var(--navy);transition:all 0.15s;font-family:var(--font)}
+.chip:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.messages{flex:1;overflow-y:auto;padding:14px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.msg-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:var(--bg);border:1px solid var(--border)}
+.msg.user .msg-av{background:var(--navy)}
+.msg-bubble{max-width:75%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.bot .msg-bubble{background:var(--surface);box-shadow:var(--shadow);border-bottom-left-radius:4px;border:1px solid var(--border)}
+.msg.user .msg-bubble{background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{width:7px;height:7px;background:var(--navy3);border-radius:50%;animation:bounce 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;padding:11px 16px;border:2px solid var(--border);border-radius:30px;font-size:13px;font-family:var(--font);outline:none;transition:border 0.2s;background:var(--surface)}
+.chat-input:focus{border-color:var(--navy3)}
+.send-btn{background:var(--navy);color:#fff;border:none;border-radius:30px;padding:10px 22px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all 0.15s;white-space:nowrap}
+.send-btn:hover{background:var(--navy2)}
+
+/* ── table ── */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--bg);color:var(--muted);text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid var(--border);font-weight:700}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:hover td{background:var(--bg)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-blue{background:#e3f2fd;color:#0d47a1}
+.badge-orange{background:#fff3e0;color:#e65100}
+.badge-green{background:#e8f5e9;color:#1b5e20}
+.badge-red{background:#ffebee;color:#c62828}
+.badge-purple{background:#f3e5f5;color:#6a1b9a}
+
+/* ── auth ── */
+.auth-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy) 0%,#1a3a8f 50%,var(--navy3) 100%);position:relative;overflow:hidden}
+.auth-bg::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;border-radius:50%;background:rgba(245,166,35,0.07)}
+.auth-bg::after{content:'';position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,0.04)}
+.auth-card{background:var(--surface);border-radius:20px;padding:36px 40px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(0,0,0,0.3);position:relative}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo-icon{font-size:44px}
+.auth-logo-name{font-size:26px;font-weight:800;color:var(--navy);letter-spacing:2px;margin-top:6px}
+.auth-logo-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.auth-logo-sem{display:inline-block;background:#fff3e0;color:var(--orange);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:8px}
+.form-g{margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+input[type=text],input[type=email],input[type=password],select{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:10px;font-size:13px;font-family:var(--font);color:var(--text);outline:none;transition:border .2s;background:var(--surface)}
+input:focus,select:focus{border-color:var(--navy3)}
+.auth-btn{width:100%;padding:13px;border:none;border-radius:10px;background:var(--navy);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);margin-top:8px;transition:all .15s}
+.auth-btn:hover{background:var(--navy2)}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.auth-switch b{color:var(--navy);cursor:pointer;font-weight:700}
+.auth-switch b:hover{text-decoration:underline}
+.err-box{background:#ffebee;color:var(--red);border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:12px;border:1px solid #ffcdd2}
+
+/* ── spinner ── */
+.spin{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite;margin:32px auto;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── misc ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700;color:var(--text)}
+.section-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.empty{color:var(--muted);font-size:13px;padding:20px 0;text-align:center}
+.route-card{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.route-hdr{background:linear-gradient(135deg,var(--navy),var(--navy3));color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
+.route-body{padding:12px 18px}
+.stop-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px}
+.stop-row:last-child{border-bottom:none}
+.stop-dot{width:9px;height:9px;background:var(--gold);border-radius:50%;flex-shrink:0}
+.stop-time{color:var(--muted);font-size:11px;margin-left:auto;font-family:var(--mono)}
+
+@media(max-width:900px){.sidebar{display:none}.main{margin-left:0}.g2,.g3,.g4{grid-template-columns:1fr}.content{padding:16px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+const API = "http://localhost:8000";
+
+// ─── api helpers ──────────────────────────────────────────────
+function getToken(){ return localStorage.getItem("mitra_token") }
+function setToken(t){ localStorage.setItem("mitra_token",t) }
+function clearToken(){ localStorage.removeItem("mitra_token") }
+async function api(path, opts={}){
+  const token=getToken();
+  const res=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json",...(token?{Authorization:`Bearer ${token}`}:{}),...opts.headers}});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.detail||"Request failed")}
+  return res.json();
+}
+
+// ─── event helpers ────────────────────────────────────────────
+function fmtDate(s){
+  const d=new Date(s+"T00:00:00");
+  return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+}
+function fmtDateLong(s){
+  const d=new Date(s+"T00:00:00");
+  return d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function daysUntil(s){
+  const diff=new Date(s+"T00:00:00")-new Date();
+  return Math.ceil(diff/(1000*60*60*24));
+}
+function countdownParts(s){
+  const ms=new Date(s+"T00:00:00")-new Date();
+  if(ms<=0) return null;
+  const d=Math.floor(ms/(1000*60*60*24));
+  const h=Math.floor((ms%(1000*60*60*24))/(1000*60*60));
+  const m=Math.floor((ms%(1000*60*60))/(1000*60));
+  return {d,h,m};
+}
+function getEventTag(title){
+  const t=title.toLowerCase();
+  if(/republic|ugadi|jayanthi|friday|may day/.test(t)) return {cls:"tag-holiday",label:"🏖️ Holiday"};
+  if(/utsaha|fest/.test(t)) return {cls:"tag-event",label:"🎉 Fest"};
+  if(/internal assessment|cia|scrutiny|cca|semester end/.test(t)) return {cls:"tag-exam",label:"📝 Exam"};
+  if(/major project|synopsis|review/.test(t)) return {cls:"tag-project",label:"🔬 Project"};
+  if(/feedback/.test(t)) return {cls:"tag-feedback",label:"💬 Feedback"};
+  return {cls:"tag-admin",label:"📋 Admin"};
+}
+function isToday(s){
+  return new Date(s+"T00:00:00").toDateString()===new Date().toDateString();
+}
+function isPast(s){
+  return new Date(s+"T00:00:00")<new Date() && !isToday(s);
+}
+
+// ─── nav config ───────────────────────────────────────────────
+const NAV=[
+  {id:"dashboard",icon:"🏠",label:"Dashboard"},
+  {id:"calendar",icon:"📅",label:"CoE Calendar"},
+  {id:"chat",icon:"💬",label:"MITRA Chat"},
+  {id:"exams",icon:"📝",label:"Exams"},
+  {id:"timetable",icon:"🕐",label:"Timetable"},
+  {id:"transport",icon:"🚌",label:"Transport"},
+  {id:"faculty",icon:"👩‍🏫",label:"Faculty"},
+];
+const CHAT_CHIPS=[
+  {label:"📅 When is Utsaha?"},
+  {label:"📝 IA1 dates?"},
+  {label:"📝 IA2 dates?"},
+  {label:"🔬 Major Project Reviews"},
+  {label:"🏖️ List all holidays"},
+  {label:"📋 Full calendar"},
+  {label:"🚌 Bus routes"},
+  {label:"📋 Next exam"},
+];
+
+// ─── AUTH PAGE ────────────────────────────────────────────────
+function AuthPage({onLogin}){
+  const [mode,setMode]=useState("login");
+  const [f,setF]=useState({usn:"",password:"",name:"",email:"",department_code:"CSE",semester:4,section:"A"});
+  const [err,setErr]=useState("");
+  const [loading,setLoading]=useState(false);
+  const set=(k,v)=>setF(p=>({...p,[k]:v}));
+
+  async function submit(e){
+    e.preventDefault();setErr("");setLoading(true);
+    try{
+      if(mode==="login"){
+        const body=new URLSearchParams({username:f.usn,password:f.password});
+        const res=await fetch(API+"/auth/login",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+        if(!res.ok){const e=await res.json();throw new Error(e.detail)}
+        const data=await res.json();
+        setToken(data.access_token);
+        const me=await api("/auth/me");
+        onLogin(me);
+      } else {
+        await api("/auth/register",{method:"POST",body:JSON.stringify(f)});
+        setMode("login");alert("✅ Registered! Please login.");
+      }
+    }catch(e){setErr(e.message)}finally{setLoading(false)}
+  }
+  return (
+    <div className="auth-bg">
+      <div className="auth-card">
+        <div className="auth-logo">
+          <div className="auth-logo-icon">🎓</div>
+          <div className="auth-logo-name">M.I.T.R.A.</div>
+          <div className="auth-logo-sub">BMSIT Smart Campus Assistant</div>
+          <div className="auth-logo-sem">BE VI Semester · 2025-26 (EVEN)</div>
+        </div>
+        {err&&<div className="err-box">⚠️ {err}</div>}
+        <form onSubmit={submit}>
+          <div className="form-g"><label>USN</label><input type="text" placeholder="e.g. 1BY23CS217" value={f.usn} onChange={e=>set("usn",e.target.value)} required/></div>
+          {mode==="register"&&<>
+            <div className="form-g"><label>Full Name</label><input type="text" value={f.name} onChange={e=>set("name",e.target.value)} required/></div>
+            <div className="form-g"><label>Email</label><input type="email" value={f.email} onChange={e=>set("email",e.target.value)} required/></div>
+            <div className="g2">
+              <div className="form-g"><label>Department</label><select value={f.department_code} onChange={e=>set("department_code",e.target.value)}>{["CSE","ISE","ECE","ME","CE"].map(d=><option key={d}>{d}</option>)}</select></div>
+              <div className="form-g"><label>Semester</label><select value={f.semester} onChange={e=>set("semester",+e.target.value)}>{[1,2,3,4,5,6,7,8].map(s=><option key={s}>{s}</option>)}</select></div>
+            </div>
+          </>}
+          <div className="form-g"><label>Password</label><input type="password" value={f.password} onChange={e=>set("password",e.target.value)} required/></div>
+          <button className="auth-btn" type="submit" disabled={loading}>{loading?"Please wait…":mode==="login"?"🔐 Login":"✅ Register"}</button>
+        </form>
+        <div className="auth-switch">
+          {mode==="login"?<>New student? <b onClick={()=>setMode("register")}>Register here</b></>:<>Have account? <b onClick={()=>setMode("login")}>Login</b></>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────
+function Dashboard({user}){
+  const [stats,setStats]=useState(null);
+  const [upcomingEvs,setUpcomingEvs]=useState([]);
+  useEffect(()=>{
+    api("/chatbot/dashboard-stats").then(setStats).catch(()=>{});
+    api("/events/upcoming").then(d=>setUpcomingEvs(d.slice(0,6))).catch(()=>{});
+  },[]);
+
+  const today=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const cp=stats?.utsaha?countdownParts(stats.utsaha.date):null;
+
+  return(
+    <div>
+      <div style={{marginBottom:22}}>
+        <div style={{fontSize:21,fontWeight:800,color:stats?.utsaha?"var(--navy)":"var(--text)"}}>
+          Good {new Date().getHours()<12?"morning":new Date().getHours()<17?"afternoon":"evening"}, {user.name.split(" ")[0]}! 👋
+        </div>
+        <div style={{fontSize:12,color:"var(--muted)",marginTop:3}}>{today} · Semester {user.semester}, Section {user.section} · BE VI 2025-26</div>
+      </div>
+
+      {/* Utsaha Countdown */}
+      {stats?.utsaha&&cp&&(
+        <div className="utsaha-card" style={{marginBottom:16}}>
+          <div className="utsaha-title">🎉 UTSAHA 2026 — Annual Fest</div>
+          <div className="utsaha-sub">{stats.utsaha.description?.split(".")[0]}</div>
+          <div className="utsaha-date">📆 {fmtDateLong(stats.utsaha.date)}</div>
+          <div className="utsaha-venue">📍 {stats.utsaha.venue}</div>
+          <div className="utsaha-tag">⏳ {cp.d}d {cp.h}h {cp.m}m to go!</div>
+        </div>
+      )}
+
+      {/* Countdown to next assessment */}
+      {stats?.next_assessment&&countdownParts(stats.next_assessment.date)&&(
+        <div className="countdown-card" style={{marginBottom:16}}>
+          <div className="cd-label">Next Assessment</div>
+          <div className="cd-event">{stats.next_assessment.title}</div>
+          <div className="cd-date">📆 {fmtDateLong(stats.next_assessment.date)}</div>
+          <div className="cd-nums">
+            {(()=>{const p=countdownParts(stats.next_assessment.date);return p?<>
+              <div className="cd-box"><div className="cd-n">{p.d}</div><div className="cd-u">Days</div></div>
+              <div className="cd-box"><div className="cd-n">{p.h}</div><div className="cd-u">Hours</div></div>
+              <div className="cd-box"><div className="cd-n">{p.m}</div><div className="cd-u">Mins</div></div>
+            </>:null})()}
+          </div>
+        </div>
+      )}
+
+      {/* Stat grid */}
+      {stats&&(
+        <div className="g4" style={{marginBottom:16}}>
+          <div className="stat stat-navy">
+            <span className="stat-icon">📋</span>
+            <div className="stat-num">{stats.total_events}</div>
+            <div className="stat-label">Total Events in CoE</div>
+          </div>
+          <div className="stat stat-gold">
+            <span className="stat-icon">🔔</span>
+            <div className="stat-num">{stats.upcoming_events}</div>
+            <div className="stat-label">Upcoming Events</div>
+          </div>
+          <div className="stat stat-orange">
+            <span className="stat-icon">📝</span>
+            <div className="stat-num">{stats.upcoming_assessments}</div>
+            <div className="stat-label">Assessments Left</div>
+          </div>
+          <div className="stat stat-teal">
+            <span className="stat-icon">🏖️</span>
+            <div className="stat-num">{stats.upcoming_holidays}</div>
+            <div className="stat-label">Holidays Remaining</div>
+          </div>
+        </div>
+      )}
+
+      {stats?.days_to_semester_end!=null&&(
+        <div className="g2" style={{marginBottom:16}}>
+          <div className="stat stat-purple">
+            <span className="stat-icon">🏁</span>
+            <div className="stat-num">{stats.days_to_semester_end}</div>
+            <div className="stat-label">Days to Semester End</div>
+            <div className="stat-sub">{stats.semester_end?.date&&fmtDate(stats.semester_end.date)}</div>
+          </div>
+          <div className="stat stat-green">
+            <span className="stat-icon">📝</span>
+            <div className="stat-num">{stats.days_to_next_assessment??"—"}</div>
+            <div className="stat-label">Days to Next Assessment</div>
+            <div className="stat-sub">{stats.next_assessment?.title}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Next event + upcoming events */}
+      <div className="g2">
+        <div className="card">
+          <div className="card-title">🔔 Next Event</div>
+          {stats?.next_event?(
+            <div>
+              <div style={{fontWeight:700,fontSize:15,color:"var(--navy)"}}>{stats.next_event.title}</div>
+              <div style={{color:"var(--muted)",fontSize:12,marginTop:4}}>📆 {fmtDateLong(stats.next_event.date)}</div>
+              {stats.next_event.venue&&<div style={{color:"var(--muted)",fontSize:12,marginTop:2}}>📍 {stats.next_event.venue}</div>}
+              {stats.next_event.organizer&&<div style={{color:"var(--muted)",fontSize:12,marginTop:2}}>👤 {stats.next_event.organizer}</div>}
+            </div>
+          ):<div className="empty">No upcoming events</div>}
+        </div>
+        <div className="card">
+          <div className="card-title">📅 Upcoming Events</div>
+          <div className="ev-list">
+            {upcomingEvs.map(ev=>{
+              const tag=getEventTag(ev.title);
+              return(
+                <div key={ev.id} className="ev-item">
+                  <div className="ev-date-col">
+                    <div className="ev-day">{new Date(ev.event_date+"T00:00:00").getDate()}</div>
+                    <div className="ev-mon">{new Date(ev.event_date+"T00:00:00").toLocaleDateString("en-IN",{month:"short"})}</div>
+                  </div>
+                  <div className="ev-content">
+                    <div className="ev-title">{ev.title}</div>
+                    {ev.venue&&<div className="ev-desc">📍 {ev.venue}</div>}
+                  </div>
+                  <span className={`ev-tag ${tag.cls}`}>{tag.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── CALENDAR PAGE ────────────────────────────────────────────
+function CalendarPage(){
+  const [events,setEvents]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [q,setQ]=useState("");
+  const [filter,setFilter]=useState("all");
+  const [searchResults,setSearchResults]=useState(null);
+  const [searching,setSearching]=useState(false);
+  const searchRef=useRef(null);
+
+  useEffect(()=>{
+    api("/events").then(d=>{setEvents(d);setLoading(false)}).catch(()=>setLoading(false));
+  },[]);
+
+  async function handleSearch(){
+    if(!q.trim()){setSearchResults(null);return}
+    setSearching(true);
+    try{
+      const data=await fetch(`${API}/chatbot/search?q=${encodeURIComponent(q)}`).then(r=>r.json());
+      setSearchResults(data);
+    }catch{}finally{setSearching(false)}
+  }
+
+  function clearSearch(){setQ("");setSearchResults(null)}
+
+  const FILTERS=[
+    {id:"all",label:"All Events"},
+    {id:"holiday",label:"🏖️ Holidays"},
+    {id:"exam",label:"📝 Exams"},
+    {id:"project",label:"🔬 Project"},
+    {id:"feedback",label:"💬 Feedback"},
+    {id:"upcoming",label:"🔔 Upcoming"},
+  ];
+
+  function matchFilter(ev){
+    const t=ev.title.toLowerCase();
+    const today=new Date();
+    if(filter==="all") return true;
+    if(filter==="holiday") return /republic|ugadi|jayanthi|friday|may day/.test(t);
+    if(filter==="exam") return /internal assessment|cca|scrutiny|semester end/.test(t);
+    if(filter==="project") return /major project|synopsis|review/.test(t);
+    if(filter==="feedback") return /feedback/.test(t);
+    if(filter==="upcoming") return new Date(ev.event_date+"T00:00:00")>=today;
+    return true;
+  }
+
+  const display=searchResults?searchResults.events:events.filter(matchFilter);
+
+  // group by month
+  const grouped={};
+  display.forEach(ev=>{
+    const m=new Date(ev.event_date+"T00:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+    if(!grouped[m]) grouped[m]=[];
+    grouped[m].push(ev);
+  });
+
+  if(loading) return <div className="spin"/>;
+
+  return(
+    <div>
+      <div className="search-wrap">
+        <input ref={searchRef} className="search-input" placeholder="🔍 Search events — try 'Utsaha', 'IA1', 'Republic Day', 'major project'..." value={q}
+          onChange={e=>setQ(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handleSearch()}/>
+        <button className="btn-sm btn-primary" onClick={handleSearch} disabled={searching}>{searching?"...":"Search"}</button>
+        {q&&<button className="btn-sm" style={{background:"var(--bg)",border:"1px solid var(--border)"}} onClick={clearSearch}>✕ Clear</button>}
+      </div>
+
+      {searchResults?(
+        <div>
+          <div className="search-result-count">
+            {searchResults.count===0?"No results found for":"Found"} <b>{searchResults.count} event{searchResults.count!==1?"s":""}</b>
+            {searchResults.count>0&&<> matching <b>"{searchResults.query}"</b></>}
+          </div>
+          {searchResults.count===0&&(
+            <div className="card" style={{textAlign:"center",padding:"32px"}}>
+              <div style={{fontSize:32,marginBottom:12}}>🔍</div>
+              <div style={{fontWeight:700,color:"var(--navy)"}}>No events found for "{searchResults.query}"</div>
+              <div style={{color:"var(--muted)",fontSize:12,marginTop:6}}>Try: Utsaha · IA1 · IA2 · Republic Day · Major Project · CCA1 · Feedback</div>
+            </div>
+          )}
+          <div className="ev-list">
+            {searchResults.events.map(ev=>{
+              const tag=getEventTag(ev.title);
+              const past=isPast(ev.event_date);
+              const today=isToday(ev.event_date);
+              return(
+                <div key={ev.id} className={`ev-item ${past?"ev-past":""}`}>
+                  <div className="ev-date-col">
+                    <div className="ev-day">{new Date(ev.event_date+"T00:00:00").getDate()}</div>
+                    <div className="ev-mon">{new Date(ev.event_date+"T00:00:00").toLocaleDateString("en-IN",{month:"short"})}</div>
+                    <div className="ev-divider"/>
+                    <div style={{fontSize:10,color:"var(--muted)",fontFamily:"var(--mono)"}}>
+                      {new Date(ev.event_date+"T00:00:00").getFullYear()}
+                    </div>
+                  </div>
+                  <div className="ev-content">
+                    <div className="ev-title">{ev.title}</div>
+                    {ev.description&&<div className="ev-desc">{ev.description}</div>}
+                    <div className="ev-meta">
+                      {ev.event_time&&<span className="ev-chip">🕐 {ev.event_time}</span>}
+                      {ev.venue&&<span className="ev-chip">📍 {ev.venue}</span>}
+                      {ev.organizer&&<span className="ev-chip">👤 {ev.organizer}</span>}
+                    </div>
+                  </div>
+                  <div style={{display:"flex",flexDirection:"column",gap:4,alignItems:"flex-end",flexShrink:0}}>
+                    <span className={`ev-tag ${tag.cls}`}>{tag.label}</span>
+                    {today&&<span className="ev-tag tag-today">TODAY</span>}
+                    {!past&&!today&&<span style={{fontSize:10,color:"var(--muted)",fontFamily:"var(--mono)"}}>in {daysUntil(ev.event_date)}d</span>}
+                    {past&&<span style={{fontSize:10,color:"var(--muted)"}}>past</span>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ):(
+        <div>
+          <div className="filter-tabs">
+            {FILTERS.map(f=><button key={f.id} className={`filter-tab ${filter===f.id?"active":""}`} onClick={()=>setFilter(f.id)}>{f.label}</button>)}
+          </div>
+          <div style={{fontSize:12,color:"var(--muted)",marginBottom:14}}>
+            Showing {display.length} events · BMSIT BE VI Semester 2025-26 (EVEN) · Source: Official CoE Calendar
+          </div>
+          {Object.entries(grouped).map(([month,evs])=>(
+            <div key={month} style={{marginBottom:24}}>
+              <div style={{fontWeight:700,color:"var(--navy)",fontSize:13,textTransform:"uppercase",letterSpacing:"1px",marginBottom:10,paddingBottom:6,borderBottom:"2px solid var(--border)",display:"flex",alignItems:"center",gap:8}}>
+                <span>📆</span>{month}<span style={{marginLeft:"auto",fontSize:11,color:"var(--muted)",fontWeight:500}}>{evs.length} event{evs.length!==1?"s":""}</span>
+              </div>
+              <div className="ev-list">
+                {evs.map(ev=>{
+                  const tag=getEventTag(ev.title);
+                  const past=isPast(ev.event_date);
+                  const today=isToday(ev.event_date);
+                  return(
+                    <div key={ev.id} className={`ev-item ${past?"ev-past":""}`}>
+                      <div className="ev-date-col">
+                        <div className="ev-day">{new Date(ev.event_date+"T00:00:00").getDate()}</div>
+                        <div className="ev-mon">{new Date(ev.event_date+"T00:00:00").toLocaleDateString("en-IN",{month:"short"})}</div>
+                      </div>
+                      <div className="ev-content">
+                        <div className="ev-title">{ev.title}</div>
+                        {ev.description&&<div className="ev-desc">{ev.description}</div>}
+                        <div className="ev-meta">
+                          {ev.event_time&&<span className="ev-chip">🕐 {ev.event_time}</span>}
+                          {ev.venue&&<span className="ev-chip">📍 {ev.venue}</span>}
+                          {ev.organizer&&<span className="ev-chip">👤 {ev.organizer}</span>}
+                        </div>
+                      </div>
+                      <div style={{display:"flex",flexDirection:"column",gap:4,alignItems:"flex-end",flexShrink:0}}>
+                        <span className={`ev-tag ${tag.cls}`}>{tag.label}</span>
+                        {today&&<span className="ev-tag tag-today">TODAY</span>}
+                        {!past&&!today&&<span style={{fontSize:10,color:"var(--muted)",fontFamily:"var(--mono)"}}>in {daysUntil(ev.event_date)}d</span>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {display.length===0&&<div className="card"><div className="empty">No events in this category.</div></div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── CHAT PAGE ────────────────────────────────────────────────
+function ChatPage({user}){
+  const [messages,setMessages]=useState([{
+    role:"bot",
+    text:`Hi ${user.name.split(" ")[0]}! 👋 I'm MITRA — BMSIT's Smart Campus Assistant.\n\nI know the full VI Semester 2025-26 Calendar of Events!\n\nAsk me:\n📅 "When is Utsaha?"\n📝 "IA1 dates?" or "IA2 schedule?"\n🔬 "Major project review dates?"\n🏖️ "List all holidays"\n📋 "Show full calendar"\n\nOr use the quick buttons below!`
+  }]);
+  const [input,setInput]=useState("");
+  const [loading,setLoading]=useState(false);
+  const bottom=useRef(null);
+  useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"})},[messages]);
+
+  function detectIntent(text){
+    const t=text.toLowerCase();
+    // event searches — check first
+    if(/utsaha|vaibhava|fest/.test(t)) return "event.search";
+    if(/ia1|internal assessment 1|cia1|cia-1/.test(t)) return "event.search";
+    if(/ia2|internal assessment 2|cia2|cia-2/.test(t)) return "event.search";
+    if(/republic|ugadi|good friday|may day|mahaveer|ambedkar|basava/.test(t)) return "event.search";
+    if(/major project|synopsis|review/.test(t)) return "event.search";
+    if(/feedback/.test(t)) return "event.search";
+    if(/contineo|marks entry|freezing|cie/.test(t)) return "event.search";
+    if(/holiday/.test(t)) return "event.type.holiday";
+    if(/full calendar|all event|semester calendar/.test(t)) return "event.all";
+    if(/upcoming event|what.*event|any event/.test(t)) return "event.upcoming";
+    if(/cca1|cca2/.test(t)) return "event.search";
+    if(/scrutiny|qp|question paper/.test(t)) return "event.search";
+    if(/ptm|parent|parents meeting/.test(t)) return "event.search";
+    if(/withdrawal|drop course/.test(t)) return "event.search";
+    if(/semester start|class start|first day/.test(t)) return "event.search";
+    if(/last day|semester end|last working/.test(t)) return "event.search";
+    if(/see|vtu exam/.test(t)) return "event.search";
+    // non-event intents
+    if(/(next|upcoming).*(exam|internal|cia)/.test(t)) return "exam.internal.next";
+    if(/all.*exam|exam.*schedule/.test(t)) return "exam.upcoming.all";
+    if(/today.*(class|timetable|period)/.test(t)) return "timetable.today";
+    if(/timetable|schedule/.test(t)) return "timetable.today";
+    if(/bus|route|transport/.test(t)) return "bus.route.query";
+    if(/faculty|professor|teacher|contact/.test(t)) return "faculty.contact";
+    if(/seat|hall|seating/.test(t)) return "exam.seating";
+    return "default";
+  }
+
+  async function ask(text){
+    if(!text.trim()) return;
+    setMessages(m=>[...m,{role:"user",text}]);
+    setInput("");setLoading(true);
+    try{
+      const intent=detectIntent(text);
+      const params={};
+      // pass the keyword for event.search
+      if(intent==="event.search") params["event-keyword"]=text;
+      const payload={queryResult:{queryText:text,intent:{displayName:intent},parameters:params}};
+      const data=await api("/chatbot/webhook",{method:"POST",body:JSON.stringify(payload)});
+      setMessages(m=>[...m,{role:"bot",text:data.fulfillmentText}]);
+    }catch{
+      setMessages(m=>[...m,{role:"bot",text:"⚠️ Connection error. Make sure the backend is running on port 8000."}]);
+    }finally{setLoading(false)}
+  }
+
+  return(
+    <div className="chat-shell">
+      <div className="chat-chips">
+        {CHAT_CHIPS.map(c=><button key={c.label} className="chip" onClick={()=>ask(c.label)}>{c.label}</button>)}
+      </div>
+      <div className="messages">
+        {messages.map((m,i)=>(
+          <div key={i} className={`msg ${m.role}`}>
+            <div className="msg-av">{m.role==="bot"?"🤖":"👤"}</div>
+            <div className="msg-bubble">{m.text}</div>
+          </div>
+        ))}
+        {loading&&(
+          <div className="msg bot">
+            <div className="msg-av">🤖</div>
+            <div className="msg-bubble"><div className="typing"><span/><span/><span/></div></div>
+          </div>
+        )}
+        <div ref={bottom}/>
+      </div>
+      <div className="chat-input-row">
+        <input className="chat-input" placeholder="Ask MITRA anything — 'When is Utsaha?' 'IA1 date?' 'holidays?'…" value={input}
+          onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&ask(input)}/>
+        <button className="send-btn" onClick={()=>ask(input)}>Send ↗</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── EXAMS PAGE ───────────────────────────────────────────────
+function ExamsPage(){
+  const [exams,setExams]=useState([]);const [seating,setSeating]=useState([]);
+  const [loading,setLoading]=useState(true);const [tab,setTab]=useState("upcoming");
+  useEffect(()=>{
+    Promise.all([api("/exams/upcoming"),api("/exams/seating")])
+      .then(([e,s])=>{setExams(e);setSeating(s)}).catch(()=>{}).finally(()=>setLoading(false));
+  },[]);
+  const tc=t=>t.startsWith("CIA")?"badge-orange":t==="SEE"?"badge-red":"badge-blue";
+  if(loading) return <div className="spin"/>;
+  return(
+    <div>
+      <div style={{display:"flex",gap:8,marginBottom:18}}>
+        {["upcoming","seating"].map(t=>(
+          <button key={t} className={`btn-sm ${tab===t?"btn-primary":""}`}
+            style={tab!==t?{background:"var(--bg)",border:"1px solid var(--border)",color:"var(--muted)"}:{}}
+            onClick={()=>setTab(t)}>{t==="upcoming"?"📋 Upcoming Exams":"💺 Seating Allocation"}</button>
+        ))}
+      </div>
+      {tab==="upcoming"&&<div className="card">
+        <div className="card-title">📋 Upcoming Exams</div>
+        {exams.length===0?<div className="empty">No upcoming exams in the DB.<br/><small>Check the Calendar tab for assessment dates from the CoE.</small></div>:
+        <table><thead><tr><th>Subject</th><th>Type</th><th>Date</th><th>Time</th><th>Hall</th><th>Marks</th></tr></thead><tbody>
+          {exams.map(e=><tr key={e.id}>
+            <td><b>{e.subject.name}</b><br/><small style={{color:"var(--muted)"}}>{e.subject.code}</small></td>
+            <td><span className={`badge ${tc(e.exam_type)}`}>{e.exam_type}</span></td>
+            <td>{fmtDate(e.exam_date)}</td>
+            <td style={{fontFamily:"var(--mono)",fontSize:12}}>{e.start_time}–{e.end_time}</td>
+            <td>{e.hall||"TBD"}</td>
+            <td>{e.max_marks}</td>
+          </tr>)}
+        </tbody></table>}
+      </div>}
+      {tab==="seating"&&<div className="card">
+        <div className="card-title">💺 My Seating Allocation</div>
+        {seating.length===0?<div className="empty">No seating allocation yet.</div>:
+        <table><thead><tr><th>Subject</th><th>Type</th><th>Date</th><th>Hall</th><th>Seat</th></tr></thead><tbody>
+          {seating.map((s,i)=><tr key={i}>
+            <td><b>{s.exam.subject.name}</b></td>
+            <td><span className={`badge ${tc(s.exam.exam_type)}`}>{s.exam.exam_type}</span></td>
+            <td>{fmtDate(s.exam.exam_date)}</td>
+            <td>{s.hall}</td>
+            <td><b style={{color:"var(--navy)",fontFamily:"var(--mono)"}}>{s.seat_number}</b></td>
+          </tr>)}
+        </tbody></table>}
+      </div>}
+    </div>
+  );
+}
+
+// ─── TIMETABLE PAGE ───────────────────────────────────────────
+function TimetablePage(){
+  const [full,setFull]=useState([]);const [loading,setLoading]=useState(true);
+  const [day,setDay]=useState("Monday");
+  const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const todayName=DAYS[new Date().getDay()-1]||"Monday";
+  useEffect(()=>{api("/timetable/full").then(setFull).catch(()=>{}).finally(()=>setLoading(false))},[]);
+  if(loading) return <div className="spin"/>;
+  const slots=full.filter(s=>s.day_of_week===day);
+  return(
+    <div className="card">
+      <div className="card-title">🕐 Weekly Timetable</div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:18}}>
+        {DAYS.map(d=><button key={d} onClick={()=>setDay(d)}
+          style={{padding:"6px 14px",border:"none",borderRadius:8,cursor:"pointer",fontFamily:"var(--font)",fontWeight:600,fontSize:12,
+            background:day===d?"var(--navy)":"var(--bg)",color:day===d?"#fff":"var(--muted)",
+            border:day===d?"none":"1px solid var(--border)"}}>
+          {d}{d===todayName?" ★":""}
+        </button>)}
+      </div>
+      {slots.length===0?<div className="empty">No classes on {day}.</div>:
+      <table><thead><tr><th>#</th><th>Time</th><th>Subject</th><th>Code</th><th>Room</th></tr></thead><tbody>
+        {slots.map(s=><tr key={s.id}>
+          <td><div style={{width:24,height:24,background:"var(--navy)",color:"#fff",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700}}>{s.period_number}</div></td>
+          <td style={{fontFamily:"var(--mono)",fontSize:12,whiteSpace:"nowrap"}}>{s.start_time}–{s.end_time}</td>
+          <td><b>{s.subject.name}</b></td>
+          <td><span className="badge badge-blue">{s.subject.code}</span></td>
+          <td>{s.room||"—"}</td>
+        </tr>)}
+      </tbody></table>}
+    </div>
+  );
+}
+
+// ─── TRANSPORT PAGE ───────────────────────────────────────────
+function TransportPage(){
+  const [routes,setRoutes]=useState([]);const [search,setSearch]=useState("");const [loading,setLoading]=useState(true);
+  useEffect(()=>{api("/transport/routes").then(setRoutes).catch(()=>{}).finally(()=>setLoading(false))},[]);
+  if(loading) return <div className="spin"/>;
+  const filtered=routes.filter(r=>r.route_name.toLowerCase().includes(search.toLowerCase())||r.stops.some(s=>s.stop_name.toLowerCase().includes(search.toLowerCase())));
+  return(
+    <div>
+      <div style={{marginBottom:16}}><input className="search-input" style={{maxWidth:360}} placeholder="Search route or stop…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
+      {filtered.map(rt=>(
+        <div key={rt.id} className="route-card">
+          <div className="route-hdr">
+            <div><b>Route {rt.route_number}</b>: {rt.route_name}</div>
+            <div style={{fontSize:12}}>🕐 {rt.departure_time} → {rt.return_time||"—"}</div>
+          </div>
+          <div className="route-body">
+            <div style={{fontSize:11,color:"var(--muted)",marginBottom:8}}>Driver: {rt.driver_name||"—"} · 📞 {rt.driver_phone||"—"}</div>
+            {rt.stops.map((s,i)=><div key={i} className="stop-row"><div className="stop-dot"/><span>{s.stop_name}</span><span className="stop-time">🕐 {s.arrival_time}</span></div>)}
+          </div>
+        </div>
+      ))}
+      {filtered.length===0&&<div className="card"><div className="empty">No routes found.</div></div>}
+    </div>
+  );
+}
+
+// ─── FACULTY PAGE ─────────────────────────────────────────────
+function FacultyPage(){
+  const [fac,setFac]=useState([]);const [q,setQ]=useState("");const [loading,setLoading]=useState(true);
+  async function load(name=""){
+    setLoading(true);
+    const data=name?await api(`/faculty/search?name=${encodeURIComponent(name)}`):await api("/faculty");
+    setFac(data);setLoading(false);
+  }
+  useEffect(()=>{load()},[]);
+  return(
+    <div className="card">
+      <div className="card-title">👩‍🏫 Faculty Directory</div>
+      <div style={{display:"flex",gap:8,marginBottom:16}}>
+        <input className="search-input" style={{maxWidth:280}} placeholder="Search by name…" value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>e.key==="Enter"&&load(q)}/>
+        <button className="btn-sm btn-primary" onClick={()=>load(q)}>Search</button>
+        <button className="btn-sm" style={{background:"var(--bg)",border:"1px solid var(--border)"}} onClick={()=>{setQ("");load("");}}>Clear</button>
+      </div>
+      {loading?<div className="spin"/>:
+      <table><thead><tr><th>Name</th><th>Designation</th><th>Email</th><th>Phone</th><th>Cabin</th></tr></thead><tbody>
+        {fac.map(f=><tr key={f.id}>
+          <td><b>{f.name}</b></td>
+          <td>{f.designation||"—"}</td>
+          <td><a href={`mailto:${f.email}`} style={{color:"var(--navy)"}}>{f.email}</a></td>
+          <td style={{fontFamily:"var(--mono)",fontSize:12}}>{f.phone||"—"}</td>
+          <td>{f.cabin||"—"}</td>
+        </tr>)}
+        {fac.length===0&&<tr><td colSpan={5} style={{textAlign:"center",color:"var(--muted)"}}>No faculty found.</td></tr>}
+      </tbody></table>}
+    </div>
+  );
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────
+function App(){
+  const [user,setUser]=useState(null);
+  const [page,setPage]=useState("dashboard");
+  const [authChecked,setAuthChecked]=useState(false);
+  const [calCount,setCalCount]=useState(null);
+
+  useEffect(()=>{
+    const t=getToken();
+    if(t){api("/auth/me").then(u=>setUser(u)).catch(()=>clearToken()).finally(()=>setAuthChecked(true))}
+    else setAuthChecked(true);
+    // get event count for sidebar badge
+    api("/events").then(evs=>setCalCount(evs.length)).catch(()=>{});
+  },[]);
+
+  function logout(){clearToken();setUser(null);setPage("dashboard")}
+
+  const PAGE_TITLES={
+    dashboard:{title:"Dashboard",sub:"VI Semester 2025-26 Overview"},
+    calendar:{title:"Calendar of Events",sub:"BMSIT Official CoE · BE VI Semester 2025-26"},
+    chat:{title:"MITRA Chat",sub:"Ask anything about the semester calendar"},
+    exams:{title:"Exams",sub:"Upcoming exams and seating allocation"},
+    timetable:{title:"Timetable",sub:"Weekly class schedule"},
+    transport:{title:"Transport",sub:"BMSIT Bus routes and timings"},
+    faculty:{title:"Faculty",sub:"Faculty directory and contacts"},
+  };
+
+  const PAGES={
+    dashboard:<Dashboard user={user}/>,
+    calendar:<CalendarPage/>,
+    chat:<ChatPage user={user}/>,
+    exams:<ExamsPage/>,
+    timetable:<TimetablePage/>,
+    transport:<TransportPage/>,
+    faculty:<FacultyPage/>,
+  };
+
+  if(!authChecked) return <div style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"100vh"}}><div className="spin"/></div>;
+  if(!user) return <AuthPage onLogin={u=>{setUser(u);setPage("dashboard")}}/>;
+
+  const pt=PAGE_TITLES[page]||PAGE_TITLES.dashboard;
+
+  return(
+    <div className="shell">
+      {/* Sidebar */}
+      <aside className="sidebar">
+        <div className="sb-logo">
+          <div className="sb-logo-title">M.I.T.R.A.</div>
+          <div className="sb-logo-sub">BMSIT Smart Campus Assistant</div>
+          <div className="sb-logo-sem">VI SEM · 2025-26 EVEN</div>
+        </div>
+        <div className="sb-section">
+          <div className="sb-label">Navigation</div>
+          {NAV.map(n=>(
+            <div key={n.id} className={`sb-item ${page===n.id?"active":""}`} onClick={()=>setPage(n.id)}>
+              <span className="ico">{n.icon}</span>
+              <span>{n.label}</span>
+              {n.id==="calendar"&&calCount&&<span className="sb-badge">{calCount}</span>}
+            </div>
+          ))}
+        </div>
+        <div style={{marginTop:"auto",padding:"16px 20px",borderTop:"1px solid rgba(255,255,255,0.08)"}}>
+          <div style={{fontSize:11,color:"rgba(255,255,255,0.35)",marginBottom:4}}>Logged in as</div>
+          <div style={{fontSize:12,color:"rgba(255,255,255,0.7)",fontWeight:600}}>{user.name}</div>
+          <div style={{fontSize:11,color:"rgba(255,255,255,0.4)",fontFamily:"var(--mono)"}}>{user.usn}</div>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <div className="main">
+        <div className="topbar">
+          <div className="topbar-left">
+            <div>
+              <div className="page-title">{pt.title}</div>
+              <div className="page-sub">{pt.sub}</div>
+            </div>
+          </div>
+          <div className="topbar-right">
+            <div className="user-pill">👤 {user.name} · <span style={{fontFamily:"var(--mono)"}}>{user.usn}</span></div>
+            <button className="btn-sm btn-danger" onClick={logout}>Logout</button>
+          </div>
+        </div>
+        <div className="content">
+          {PAGES[page]||PAGES.dashboard}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
