@@ -9,9 +9,18 @@ load_dotenv()
 from database import engine, Base
 import models  # noqa: F401 — ensures all models are registered
 
-from routers import auth, exams, timetable, transport, faculty, events, chatbot, notifications
-
-
+from routers import (
+    auth,
+    exams,
+    timetable,
+    transport,
+    faculty,
+    events,
+    chatbot,
+    notifications,
+    smart_docs,
+)
+from routers import smart_docs_reviews
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Auto-create all DB tables on startup."""
@@ -31,15 +40,24 @@ app = FastAPI(
 )
 
 # ── CORS — allow the React frontend to talk to this API ───
+# CORS configuration
+
+allowed_origins = [
+    "http://localhost:3000",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+]
+
+frontend_url = os.getenv("FRONTEND_URL")
+
+if frontend_url:
+    allowed_origins.append(frontend_url.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        os.getenv("FRONTEND_URL", "http://localhost:3000"),
-        "http://localhost:5500",   # VS Code Live Server
-        "http://127.0.0.1:5500",
-        "http://localhost:8080",
-        "*",                       # Remove in production!
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -54,7 +72,8 @@ app.include_router(faculty.router)
 app.include_router(events.router)
 app.include_router(chatbot.router)
 app.include_router(notifications.router)
-
+app.include_router(smart_docs.router)
+app.include_router(smart_docs_reviews.router)
 
 @app.get("/", tags=["Health"])
 async def root():

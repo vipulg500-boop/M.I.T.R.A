@@ -1,11 +1,11 @@
 from sqlalchemy import (
-    Column, Integer, String, Text, Date, Time, DateTime,
+    Column, Integer, String, Text, Date, Time, DateTime, JSON,
     ForeignKey, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from database import Base
-
+from datetime import datetime, timezone
 
 class Department(Base):
     __tablename__ = "departments"
@@ -169,3 +169,37 @@ class Notification(Base):
     target_department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)
     sent_at              = Column(DateTime(timezone=True), server_default=func.now())
     sent_by              = Column(String(100))
+
+class SmartDocReview(Base):
+    __tablename__ = "smart_doc_reviews"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    document_id = Column(
+        String,
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+
+    filename = Column(String, nullable=False)
+
+    document_type = Column(String, nullable=False)
+
+    extracted_data = Column(JSON, nullable=False)
+
+    status = Column(
+        String,
+        default="pending",
+        nullable=False,
+    )
+
+    reviewed_by = Column(String, nullable=True)
+
+    reviewed_at = Column(DateTime, nullable=True)
+
+    created_at = Column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        nullable=False,
+    )
