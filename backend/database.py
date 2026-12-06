@@ -1,5 +1,7 @@
 import os
 
+import ssl
+from sqlalchemy.engine import make_url
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
@@ -31,24 +33,41 @@ if not DATABASE_URL:
 
     DATABASE_URL = "sqlite+aiosqlite:///./mitra.db"
 
-if APP_ENV == "production" and DATABASE_URL.startswith("sqlite"):
-    raise RuntimeError(
-        "SQLite is not permitted in production."
-    )
-
 engine_kwargs = {
     "echo": False,
 }
 
-# pool_pre_ping is useful for server databases such as PostgreSQL,
-# but is unnecessary for our local SQLite database.
-if not DATABASE_URL.startswith("sqlite"):
+database_url = make_url(DATABASE_URL)
+if APP_ENV == "production" and database_url.get_backend_name() != "postgresql":
+    raise RuntimeError(
+        "Production requires a PostgreSQL database."
+    )
+
+if database_url.drivername in (
+    "postgres",
+    "postgresql",
+    "postgresql+asyncpg",
+):
+    database_url = database_url.set(
+        drivername="postgresql+asyncpg"
+    )
+
+    if database_url.host and database_url.host.endswith(".neon.tech"):
+        database_url = database_url.difference_update_query(
+            ["sslmode", "channel_binding"]
+        )
+
+        engine_kwargs["connect_args"] = {
+            "ssl": ssl.create_default_context()
+        }
+
     engine_kwargs["pool_pre_ping"] = True
 
 engine = create_async_engine(
-    DATABASE_URL,
+    database_url,
     **engine_kwargs,
 )
+
 
 AsyncSessionLocal = sessionmaker(
     bind=engine,
