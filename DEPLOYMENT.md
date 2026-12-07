@@ -169,8 +169,9 @@ of an application rollback.
 
 ## 13. Production URLs
 
-Frontend: Pending
-Backend: Pending
-API Documentation: Pending
+Frontend: https://luxury-griffin-e4f73e.netlify.app
+Backend: https://mitra-backend-1n1h.onrender.com
+API Documentation: https://mitra-backend-1n1h.onrender.com/docs
 
-Update these values after successful deployment.
+Deployment Status: Successfully deployed
+Deployment Date: 7 December 2026
